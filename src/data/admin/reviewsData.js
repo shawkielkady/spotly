@@ -1,0 +1,63 @@
+export const REVIEWS_DATA = [
+  {
+    id: 1,
+    clientId: 1,
+    clientName: 'محمود كريم',
+    clientInitials: 'م ك',
+    clientEmail: 'mahmoud.karim@gmail.com',
+    spaceId: 101,
+    spaceTitle: 'كشك تجاري مجهز في سيتي سنتر الإسكندرية',
+    bookingCode: 'SPT-2024-755',
+    rating: 5,
+    comment:
+      'مساحة رائعة جداً وخدمات ممتازة، الموقع استراتيجي والإضاءة احترافية للغاية مما ساعدنا على جذب عدد كبير من الزوار طوال فترة المعرض.',
+    visibility: 'visible',
+    createdAt: '2024-10-15',
+  },
+  {
+    id: 2,
+    clientId: 2,
+    clientName: 'سارة هاشم',
+    clientInitials: 'س هـ',
+    clientEmail: 'sara.hashem@brand.eg',
+    spaceId: 101,
+    spaceTitle: 'كشك تجاري مجهز في سيتي سنتر الإسكندرية',
+    bookingCode: 'SPT-2024-812',
+    rating: 5,
+    comment:
+      'الكشك مجهز بالكامل ولا يحتاج أي مصاريف إضافية للديكور. تجربة ممتازة والمكان نظيف وآمن.',
+    visibility: 'visible',
+    createdAt: '2024-10-20',
+  },
+  {
+    id: 3,
+    clientId: 4,
+    clientName: 'كريم عبد الرحمن',
+    clientInitials: 'ك ع',
+    clientEmail: 'karim.abdo@outlook.com',
+    spaceId: 102,
+    spaceTitle: 'مساحة Pop-up Store في مول العرب',
+    bookingCode: 'SPT-2024-755',
+    rating: 4,
+    comment:
+      'موقع ممتاز وإقبال جماهيري كبير في عطلة نهاية الأسبوع، نتمنى توفير مخزن أكبر قليلاً.',
+    visibility: 'visible',
+    createdAt: '2024-09-22',
+  },
+  {
+    id: 4,
+    clientId: 7,
+    clientName: 'مريم مصطفى',
+    clientInitials: 'م م',
+    clientEmail: 'mariam.m@fashion.eg',
+    spaceId: 103,
+    spaceTitle: 'معرض الأفق التجاري - الزمالك',
+    bookingCode: 'SPT-2024-710',
+    rating: 3,
+    comment:
+      'التشطيب جيد ولكن مواقف السيارات في الشارع مزدحمة بعض الشيء في المساء.',
+    visibility: 'hidden',
+    createdAt: '2024-10-14',
+  },
+]
+

@@ -8,7 +8,21 @@ import About from './pages/About'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import Orders from './pages/Orders'
-import AdminPage from './pages/AdminPage'
+import AdminLayout from './components/admin/AdminLayout'
+import AdminOverview from './components/admin/AdminOverview'
+import AdminSpaces from './components/admin/AdminSpaces'
+import AdminSpaceForm from './components/admin/AdminSpaceForm'
+import AdminSpaceDetails from './components/admin/AdminSpaceDetails'
+import AdminBookings from './components/admin/AdminBookings'
+import AdminBookingDetails from './components/admin/AdminBookingDetails'
+import AdminPayments from './components/admin/AdminPayments'
+import AdminPaymentDetails from './components/admin/AdminPaymentDetails'
+import AdminCategories from './components/admin/AdminCategories'
+import AdminLocations from './components/admin/AdminLocations'
+import AdminUsers from './components/admin/AdminUsers'
+import AdminUserDetails from './components/admin/AdminUserDetails'
+import AdminReviews from './components/admin/AdminReviews'
+import AdminSettings from './components/admin/AdminSettings'
 
 function App() {
   const { pathname } = useLocation()
@@ -27,9 +41,28 @@ function App() {
           <Route path="/about" element={<About />} />
           <Route path="/dashboard" element={<Orders />} />
           <Route path="/orders" element={<Orders />} />
-          <Route path="/admin" element={<AdminPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+
+          {/* Admin Dashboard Nested Routes */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminOverview />} />
+            <Route path="spaces" element={<AdminSpaces />} />
+            <Route path="spaces/create" element={<AdminSpaceForm />} />
+            <Route path="spaces/:id" element={<AdminSpaceDetails />} />
+            <Route path="spaces/:id/edit" element={<AdminSpaceForm />} />
+            <Route path="bookings" element={<AdminBookings />} />
+            <Route path="bookings/:id" element={<AdminBookingDetails />} />
+            <Route path="payments" element={<AdminPayments />} />
+            <Route path="payments/:id" element={<AdminPaymentDetails />} />
+            <Route path="categories" element={<AdminCategories />} />
+            <Route path="locations" element={<AdminLocations />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="users/:id" element={<AdminUserDetails />} />
+            <Route path="reviews" element={<AdminReviews />} />
+            <Route path="settings" element={<AdminSettings />} />
+          </Route>
+
           <Route path="*" element={<HomePage />} />
         </Routes>
       </main>

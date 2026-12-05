@@ -1,0 +1,31 @@
+/**
+ * Auth Models & Normalizers
+ * Spotly supports two roles only: 'client' and 'admin'.
+ */
+
+export const USER_ROLES = {
+  CLIENT: "client",
+  ADMIN: "admin",
+};
+
+export function normalizeUser(raw = null) {
+  if (!raw || typeof raw !== "object") return null;
+
+  return {
+    id: raw.id ?? null,
+    fullName: raw.full_name ?? raw.fullName ?? "",
+    email: raw.email ?? "",
+    phone: raw.phone ?? "",
+    role: raw.role === USER_ROLES.ADMIN ? USER_ROLES.ADMIN : USER_ROLES.CLIENT,
+    avatar: raw.avatar ?? null,
+    createdAt: raw.created_at ?? raw.createdAt ?? null,
+  };
+}
+
+export function buildLoginPayload({ email, password, remember = false }) {
+  return {
+    email: String(email || "").trim(),
+    password: String(password || ""),
+    // remember: Boolean(remember),
+  };
+}
