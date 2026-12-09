@@ -17,6 +17,7 @@ import DetailsSection from './ui/DetailsSection'
 import StatusBadge from './ui/StatusBadge'
 import BookingTimeline from './ui/BookingTimeline'
 import ConfirmDialog from './ui/ConfirmDialog'
+import BookingPricingCard from './bookings/BookingPricingCard'
 import { BOOKINGS_DATA } from '../../data/admin/bookingsData'
 
 export default function AdminBookingDetails() {
@@ -87,12 +88,12 @@ export default function AdminBookingDetails() {
         }
       />
 
-      {/* Separate Workflow Notice */}
       <div className="rounded-2xl bg-primary-50/75 border border-primary/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-neutral-700">
           <AlertCircle size={18} className="text-primary shrink-0 mt-0.5" />
           <span>
-            ملاحظة: اعتماد الحجز منفصل تماماً عن التحقق من الدفع. مراجعة إيصال InstaPay تتم من قسم المدفوعات.
+            ملاحظة: اعتماد الحجز منفصل تماماً عن التحقق من الدفع. مراجعة إيصال
+            InstaPay تتم من قسم المدفوعات.
           </span>
         </div>
         <Link
@@ -106,7 +107,6 @@ export default function AdminBookingDetails() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 items-start">
         <div className="space-y-6">
-          {/* Booking Status & Rejection Reason */}
           <DetailsSection
             title="حالة الحجز والفترة"
             actions={<StatusBadge status={status} />}
@@ -150,7 +150,6 @@ export default function AdminBookingDetails() {
             )}
           </DetailsSection>
 
-          {/* Space Info */}
           <DetailsSection title="بيانات المساحة المحجوزة">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -171,43 +170,9 @@ export default function AdminBookingDetails() {
             </div>
           </DetailsSection>
 
-          {/* Pricing Breakdown */}
-          <DetailsSection title="تفصيل التكلفة">
-            <div className="space-y-2.5 text-xs sm:text-sm">
-              <div className="flex items-center justify-between text-neutral-600">
-                <span>
-                  السعر اليومي ({initialBooking.dailyPrice.toLocaleString()} ج.م ×{' '}
-                  {initialBooking.days} أيام)
-                </span>
-                <span className="font-bold text-neutral">
-                  {initialBooking.subtotal.toLocaleString()} ج.م
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-neutral-600">
-                <span>رسوم الخدمة</span>
-                <span className="font-bold text-neutral">
-                  {initialBooking.serviceFee.toLocaleString()} ج.م
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-neutral-600">
-                <span>ضريبة القيمة المضافة (14%)</span>
-                <span className="font-bold text-neutral">
-                  {initialBooking.vat.toLocaleString()} ج.م
-                </span>
-              </div>
-              <div className="pt-3 border-t border-neutral-100 flex items-center justify-between">
-                <span className="text-base font-extrabold text-neutral">
-                  الإجمالي النهائي
-                </span>
-                <span className="text-xl font-extrabold text-primary">
-                  {initialBooking.total.toLocaleString()} ج.م
-                </span>
-              </div>
-            </div>
-          </DetailsSection>
+          <BookingPricingCard booking={initialBooking} />
         </div>
 
-        {/* Right Column: Client Info & Timeline */}
         <div className="space-y-6">
           <DetailsSection title="بيانات العميل">
             <div className="space-y-3 text-xs sm:text-sm">
@@ -255,4 +220,3 @@ export default function AdminBookingDetails() {
     </div>
   )
 }
-

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { AlertCircle, ArrowLeft, Loader2, Lock, Mail } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Lock, Mail } from 'lucide-react'
 import {
   clearAuthError,
   loginUser,
@@ -13,8 +13,10 @@ import {
 export default function LoginForm() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const location = useLocation()
   const loading = useSelector(selectAuthLoading)
   const authError = useSelector(selectAuthError)
+  const registeredMessage = location.state?.registeredMessage || ''
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -62,6 +64,14 @@ export default function LoginForm() {
           حساب جديد
         </Link>
       </div>
+
+      {/* Success Alert after Registration */}
+      {registeredMessage && !authError && (
+        <div className="mb-4 p-3 rounded-xl bg-secondary-50 border border-secondary-200 flex items-center gap-2 text-xs font-bold text-secondary-800">
+          <CheckCircle2 size={16} className="shrink-0" />
+          <span>{registeredMessage}</span>
+        </div>
+      )}
 
       {/* Error Alert */}
       {authError && (

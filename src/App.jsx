@@ -1,4 +1,9 @@
+import { useEffect } from 'react'
+import { useDispatch } from 'react-redux'
 import { Routes, Route, useLocation } from 'react-router-dom'
+import { fetchPublicSettings } from './data/settings'
+import { fetchCities, fetchDistricts } from './data/locations'
+import { fetchCategories } from './data/categories'
 import Header from './shared components/Header'
 import HomePage from './pages/HomePage'
 import SpacesPage from './pages/SpacesPage'
@@ -25,8 +30,16 @@ import AdminReviews from './components/admin/AdminReviews'
 import AdminSettings from './components/admin/AdminSettings'
 
 function App() {
+  const dispatch = useDispatch()
   const { pathname } = useLocation()
   const isAdminRoute = pathname.startsWith('/admin')
+
+  useEffect(() => {
+    dispatch(fetchPublicSettings())
+    dispatch(fetchCities())
+    dispatch(fetchDistricts())
+    dispatch(fetchCategories())
+  }, [dispatch])
 
   return (
     <div className="min-h-screen flex flex-col">

@@ -18,6 +18,25 @@ const initialState = {
   fieldErrors: null,
 }
 
+export const registerUser = createAsyncThunk(
+  'auth/registerUser',
+  async (formData, { rejectWithValue }) => {
+    try {
+      const response = await authApi.register(formData)
+      const data = response?.data ?? response
+      return {
+        user: normalizeUser(data?.user ?? data),
+        message: response?.message || 'تم إنشاء الحساب بنجاح',
+      }
+    } catch (error) {
+      return rejectWithValue({
+        message: error.message || 'تعذر إنشاء الحساب',
+        errors: error.errors || null,
+      })
+    }
+  }
+)
+
 export const loginUser = createAsyncThunk(
   'auth/loginUser',
   async (credentials, { rejectWithValue }) => {
@@ -96,6 +115,21 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      // registerUser
+      .addCase(registerUser.pending, (state) => {
+        state.loading = true
+        state.error = null
+        state.fieldErrors = null
+      })
+      .addCase(registerUser.fulfilled, (state) => {
+        state.loading = false
+      })
+      .addCase(registerUser.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload?.message || 'تعذر إنشاء الحساب'
+        state.fieldErrors = action.payload?.errors || null
+      })
+
       // loginUser
       .addCase(loginUser.pending, (state) => {
         state.loading = true

@@ -1,7 +1,7 @@
-import { Lock } from 'lucide-react'
-import CheckoutSchedule from '../components/checkout/CheckoutSchedule'
-import CheckoutPayment from '../components/checkout/CheckoutPayment'
-import CheckoutSummary from '../components/checkout/CheckoutSummary'
+import { Lock } from "lucide-react";
+import CheckoutSchedule from "../components/checkout/CheckoutSchedule";
+import CheckoutPayment from "../components/checkout/CheckoutPayment";
+import CheckoutSummary from "../components/checkout/CheckoutSummary";
 
 export default function CheckoutPage() {
   return (
@@ -32,6 +32,5 @@ export default function CheckoutPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }
-

@@ -1,7 +1,24 @@
 import { ArrowDown, ArrowUp, Star, Trash2, Upload } from 'lucide-react'
-import productImg from '../../../assets/product.png'
 
 export default function ImageUploaderPreview({ images = [], onChange }) {
+  const handleFileSelect = (e) => {
+    const selectedFiles = Array.from(e.target.files || [])
+    if (selectedFiles.length === 0) return
+
+    const remainingSlots = Math.max(0, 10 - images.length)
+    const newEntries = selectedFiles.slice(0, remainingSlots).map((file, idx) => ({
+      id: `${Date.now()}-${idx}`,
+      url: URL.createObjectURL(file),
+      label: file.name,
+      file,
+      order: images.length + idx + 1,
+      isCover: images.length === 0 && idx === 0,
+    }))
+
+    onChange?.([...images, ...newEntries])
+    e.target.value = ''
+  }
+
   const handleSetCover = (id) => {
     onChange?.(
       images.map((img) => ({
@@ -28,36 +45,26 @@ export default function ImageUploaderPreview({ images = [], onChange }) {
     onChange?.(remaining)
   }
 
-  const handleAddMockImage = () => {
-    const nextId = Date.now()
-    onChange?.([
-      ...images,
-      {
-        id: nextId,
-        url: productImg,
-        label: `صورة إضافية ${images.length + 1}`,
-        order: images.length + 1,
-        isCover: images.length === 0,
-      },
-    ])
-  }
-
   return (
     <div className="space-y-4">
-      <div
-        onClick={handleAddMockImage}
-        className="rounded-xl border-2 border-dashed border-neutral-200 bg-neutral-50/70 p-6 text-center cursor-pointer hover:border-primary hover:bg-primary-50/30 transition-colors"
-      >
+      <label className="block rounded-xl border-2 border-dashed border-neutral-200 bg-neutral-50/70 p-6 text-center cursor-pointer hover:border-primary hover:bg-primary-50/30 transition-colors">
         <div className="w-10 h-10 rounded-full bg-primary-100 text-primary flex items-center justify-center mx-auto mb-2">
           <Upload size={18} />
         </div>
         <span className="block text-xs sm:text-sm font-bold text-neutral">
-          اضغط لإضافة صور جديدة للمساحة (معاينة استاتيك)
+          اضغط لاختيار صور المساحة (حتى 10 صور)
         </span>
         <span className="block text-[11px] font-medium text-neutral-500 mt-0.5">
-          يدعم رفع عدة صور مع تحديد صورة الغلاف وإعادة الترتيب
+          JPEG, PNG, WEBP — الحد الأقصى 5 ميجابايت للصورة
         </span>
-      </div>
+        <input
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleFileSelect}
+          className="hidden"
+        />
+      </label>
 
       {images.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -65,7 +72,9 @@ export default function ImageUploaderPreview({ images = [], onChange }) {
             <div
               key={img.id}
               className={`rounded-xl overflow-hidden border bg-white ${
-                img.isCover ? 'border-primary ring-2 ring-primary/15' : 'border-neutral-200'
+                img.isCover
+                  ? 'border-primary ring-2 ring-primary/15'
+                  : 'border-neutral-200'
               }`}
             >
               <div className="relative h-32 bg-neutral-100">
@@ -134,4 +143,3 @@ export default function ImageUploaderPreview({ images = [], onChange }) {
     </div>
   )
 }
-

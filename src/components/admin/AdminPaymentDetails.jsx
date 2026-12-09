@@ -1,20 +1,13 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import {
-  ArrowRight,
-  CheckCircle2,
-  Mail,
-  Phone,
-  Smartphone,
-  User,
-  XCircle,
-} from 'lucide-react'
+import { ArrowRight, CheckCircle2, Mail, Phone, User, XCircle } from 'lucide-react'
 import AdminPageHeader from './ui/AdminPageHeader'
 import DetailsSection from './ui/DetailsSection'
 import StatusBadge from './ui/StatusBadge'
 import BookingTimeline from './ui/BookingTimeline'
 import PaymentReceiptPreview from './ui/PaymentReceiptPreview'
 import ConfirmDialog from './ui/ConfirmDialog'
+import PaymentTransferInfo from './payments/PaymentTransferInfo'
 import { PAYMENTS_DATA } from '../../data/admin/paymentsData'
 
 export default function AdminPaymentDetails() {
@@ -77,7 +70,6 @@ export default function AdminPaymentDetails() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 items-start">
-        {/* Left: Receipt Preview & Payment Details */}
         <div className="space-y-6">
           <DetailsSection
             title="معاينة إيصال التحويل"
@@ -99,49 +91,9 @@ export default function AdminPaymentDetails() {
             )}
           </DetailsSection>
 
-          <DetailsSection title="تفاصيل عملية التحويل">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-              <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-100">
-                <span className="block text-neutral-500 text-xs mb-1">
-                  المبلغ المحوّل
-                </span>
-                <span className="text-lg font-extrabold text-primary">
-                  {initialPayment.amount.toLocaleString()} {initialPayment.currency}
-                </span>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-100">
-                <span className="block text-neutral-500 text-xs mb-1">
-                  وسيلة الدفع
-                </span>
-                <span className="font-extrabold text-neutral inline-flex items-center gap-1.5">
-                  <Smartphone size={15} className="text-primary" />
-                  {initialPayment.method} ({initialPayment.senderIpa})
-                </span>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-100">
-                <span className="block text-neutral-500 text-xs mb-1">
-                  اسم المُرسل
-                </span>
-                <span className="font-bold text-neutral">
-                  {initialPayment.senderName}
-                </span>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-100">
-                <span className="block text-neutral-500 text-xs mb-1">
-                  هاتف المُرسل
-                </span>
-                <span className="font-bold text-neutral" dir="ltr">
-                  {initialPayment.senderPhone}
-                </span>
-              </div>
-            </div>
-          </DetailsSection>
+          <PaymentTransferInfo payment={initialPayment} />
         </div>
 
-        {/* Right: Related Booking, Client & Timeline */}
         <div className="space-y-6">
           <DetailsSection title="الحجز المرتبط">
             <div className="flex items-center justify-between">
@@ -198,4 +150,3 @@ export default function AdminPaymentDetails() {
     </div>
   )
 }
-

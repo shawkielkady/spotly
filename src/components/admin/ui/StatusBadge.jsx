@@ -2,6 +2,7 @@ const VARIANT_MAP = {
   // Space statuses
   published: { label: 'منشورة', classes: 'bg-secondary-100 text-secondary-800' },
   draft: { label: 'مسودة', classes: 'bg-neutral-100 text-neutral-600' },
+  archived: { label: 'مؤرشفة', classes: 'bg-neutral-100 text-neutral-500' },
   pending: { label: 'قيد المراجعة', classes: 'bg-amber-50 text-amber-700 border border-amber-200/70' },
 
   // Featured

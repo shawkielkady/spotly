@@ -1,7 +1,8 @@
 import {
-  BadgeCheck,
   Car,
+  Check,
   Lightbulb,
+  Loader2,
   MapPin,
   Plug,
   ShieldCheck,
@@ -9,114 +10,90 @@ import {
   Star,
   Wifi,
 } from 'lucide-react'
+import { AMENITIES_OPTIONS } from '../../data/admin/spacesData'
 
-const AMENITIES = [
-  { label: 'إضاءة كاملة', Icon: Lightbulb },
-  { label: 'تكييف مركزي', Icon: Snowflake },
-  { label: 'حراسة أمنية 24/7', Icon: ShieldCheck },
-  { label: 'واي فاي فائق السرعة', Icon: Wifi },
-  { label: 'مقابس كهربائية متعددة', Icon: Plug },
-  { label: 'مواقف سيارات متاحة', Icon: Car },
-]
+const AMENITY_ICON_MAP = {
+  lighting: Lightbulb,
+  ac: Snowflake,
+  security: ShieldCheck,
+  wifi: Wifi,
+  power: Plug,
+  parking: Car,
+}
 
-const REVIEWS = [
-  {
-    id: 1,
-    initials: 'م ك',
-    name: 'محمود كريم',
-    date: 'منذ أسبوعين',
-    comment:
-      'مساحة رائعة جداً وخدمات ممتازة، لكن السعر إضافي. التعامل مع المالك كان سلساً للغاية والموقع استراتيجي.',
-  },
-  {
-    id: 2,
-    initials: 'س هـ',
-    name: 'سارة هاشم',
-    date: 'منذ شهر',
-    comment:
-      'الكشك مجهز بالكامل ولا يحتاج أي مصاريف إضافية للديكور. تجربة ممتازة والمكان نظيف وآمن.',
-  },
-]
+export default function SpaceDetailsInfo({
+  space,
+  reviews = [],
+  reviewsLoading = false,
+}) {
+  const amenities = (space.amenities || []).map((key) => {
+    const found = AMENITIES_OPTIONS.find((opt) => opt.key === key)
+    return {
+      key,
+      label: found?.label || key,
+      Icon: AMENITY_ICON_MAP[key] || Check,
+    }
+  })
 
-export default function SpaceDetailsInfo() {
   return (
     <div className="space-y-6">
-      {/* Owner Card */}
-      <div className="bg-white rounded-2xl p-5 border border-neutral-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-full bg-primary-100 text-primary font-extrabold text-sm flex items-center justify-center shrink-0">
-            أ ح
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h2 className="text-base font-extrabold text-neutral">أحمد محمد</h2>
-              <BadgeCheck size={16} className="text-primary" />
-            </div>
-            <p className="text-xs font-medium text-neutral-500 mt-0.5">
-              مالك معتمد • استجابة خلال ساعة • تمت إدارة 14+ مساحة بنجاح
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className="px-4 py-2 rounded-xl bg-white border border-neutral-200 text-xs sm:text-sm font-bold text-neutral hover:border-primary hover:text-primary transition-colors cursor-pointer shrink-0"
-        >
-          تواصل مع المالك
-        </button>
-      </div>
-
       {/* About the Space */}
       <div className="bg-white rounded-2xl p-6 border border-neutral-100 shadow-xs">
         <h2 className="text-lg font-extrabold text-neutral mb-3">
           عن المساحة التجارية
         </h2>
         <p className="text-sm font-medium text-neutral-600 leading-relaxed mb-5">
-          مساحة تجارية استثنائية (كشك مجهز بالكامل) تقع في قلب سيتي سنتر الإسكندرية بمنطقة محرم بك الحيوية. تتميز المساحة بتواجدها في نقطة مرور رئيسية تضمن تدفقاً عالياً للعملاء يومياً. الكشك مصمم بعناية فائقة ليلبي احتياجات العلامات التجارية الناشئة والمتاجر المؤقتة (Pop-up stores)، مع إمكانية التعديل السهل للديكورات الداخلية لتتناسب مع هوية علامتك التجارية.
+          {space.description}
         </p>
 
         <div className="pt-4 border-t border-neutral-100 grid grid-cols-3 gap-4">
           <div>
             <span className="block text-xs font-medium text-neutral-500 mb-0.5">
-              نوع المتجر
+              التصنيف
             </span>
             <span className="text-sm font-extrabold text-neutral">
-              كشك تجاري داخلي
+              {space.categoryName || '—'}
             </span>
           </div>
           <div>
             <span className="block text-xs font-medium text-neutral-500 mb-0.5">
               الارتفاع
             </span>
-            <span className="text-sm font-extrabold text-neutral">3.2 متر</span>
+            <span className="text-sm font-extrabold text-neutral">
+              {space.height ? `${space.height} متر` : '—'}
+            </span>
           </div>
           <div>
             <span className="block text-xs font-medium text-neutral-500 mb-0.5">
               الحد الأدنى للحجز
             </span>
-            <span className="text-sm font-extrabold text-neutral">3 أيام</span>
+            <span className="text-sm font-extrabold text-neutral">
+              {space.minBookingDays} أيام
+            </span>
           </div>
         </div>
       </div>
 
       {/* Amenities */}
-      <div className="bg-white rounded-2xl p-6 border border-neutral-100 shadow-xs">
-        <h2 className="text-lg font-extrabold text-neutral mb-4">
-          التجهيزات والمرافق المتاحة
-        </h2>
+      {amenities.length > 0 && (
+        <div className="bg-white rounded-2xl p-6 border border-neutral-100 shadow-xs">
+          <h2 className="text-lg font-extrabold text-neutral mb-4">
+            التجهيزات والمرافق المتاحة
+          </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {AMENITIES.map(({ label, Icon }) => (
-            <div
-              key={label}
-              className="flex items-center gap-2.5 p-3 rounded-xl bg-neutral-50 border border-neutral-100 text-xs sm:text-sm font-bold text-neutral"
-            >
-              <Icon size={17} className="text-primary shrink-0" />
-              <span>{label}</span>
-            </div>
-          ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {amenities.map(({ key, label, Icon }) => (
+              <div
+                key={key}
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-neutral-50 border border-neutral-100 text-xs sm:text-sm font-bold text-neutral"
+              >
+                <Icon size={17} className="text-primary shrink-0" />
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Location Map Placeholder */}
       <div className="bg-white rounded-2xl p-6 border border-neutral-100 shadow-xs">
@@ -124,11 +101,10 @@ export default function SpaceDetailsInfo() {
           الموقع الجغرافي
         </h2>
         <p className="text-xs sm:text-sm font-medium text-neutral-500 mb-4">
-          محرم بك، الإسكندرية، بجوار المدخل الرئيسي للمركز التجاري
+          {space.address}
         </p>
 
         <div className="relative h-56 rounded-2xl overflow-hidden border border-neutral-200 bg-linear-to-br from-[#E6F2F8] via-[#EDF5F1] to-[#E3EFF7] flex items-center justify-center">
-          {/* Decorative map grid */}
           <div
             className="absolute inset-0 opacity-60 bg-[linear-gradient(to_right,rgba(120,127,160,0.15)_1px,transparent_1px),linear-gradient(to_bottom,rgba(120,127,160,0.15)_1px,transparent_1px)] bg-size-[36px_36px]"
             aria-hidden="true"
@@ -139,13 +115,16 @@ export default function SpaceDetailsInfo() {
               <MapPin size={22} />
             </div>
             <span className="text-sm font-extrabold text-neutral">
-              الإسكندرية • Alexandria
+              {space.cityName || 'موقع المساحة'}
             </span>
           </div>
 
           <div className="absolute bottom-3 start-3 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-xl shadow-sm border border-neutral-100 inline-flex items-center gap-1.5 text-xs font-bold text-neutral">
             <MapPin size={14} className="text-primary" />
-            <span>سيتي سنتر الإسكندرية، محرم بك</span>
+            <span>
+              {space.cityName}
+              {space.districtName ? `، ${space.districtName}` : ''}
+            </span>
           </div>
         </div>
       </div>
@@ -160,58 +139,83 @@ export default function SpaceDetailsInfo() {
             <div className="flex items-center gap-2 text-xs sm:text-sm">
               <div className="flex items-center gap-0.5 text-amber-400">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} size={14} className="fill-amber-400" />
+                  <Star
+                    key={i}
+                    size={14}
+                    className={
+                      i < Math.round(space.rating || 0)
+                        ? 'fill-amber-400'
+                        : 'text-neutral-200'
+                    }
+                  />
                 ))}
               </div>
-              <span className="font-extrabold text-neutral">4.8</span>
-              <span className="font-medium text-neutral-500">(24 تقييم)</span>
+              <span className="font-extrabold text-neutral">
+                {space.rating || '—'}
+              </span>
+              <span className="font-medium text-neutral-500">
+                ({space.reviewsCount} تقييم)
+              </span>
             </div>
           </div>
-
-          <button
-            type="button"
-            className="px-4 py-2 rounded-xl bg-linear-to-br from-primary to-tertiary text-white text-xs sm:text-sm font-bold shadow-[0_4px_12px_rgba(108,99,255,0.25)] hover:shadow-[0_6px_16px_rgba(108,99,255,0.35)] cursor-pointer transition-all"
-          >
-            أضف تقييماً
-          </button>
         </div>
 
-        <div className="space-y-4">
-          {REVIEWS.map((review) => (
-            <div
-              key={review.id}
-              className="p-4 rounded-xl bg-neutral-50 border border-neutral-100"
-            >
-              <div className="flex items-center justify-between gap-3 mb-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-full bg-primary-100 text-primary text-xs font-extrabold flex items-center justify-center">
-                    {review.initials}
+        {reviewsLoading ? (
+          <div className="py-6 flex items-center justify-center gap-2 text-xs font-bold text-neutral-500">
+            <Loader2 size={16} className="animate-spin text-primary" />
+            <span>جاري تحميل التقييمات...</span>
+          </div>
+        ) : reviews.length === 0 ? (
+          <p className="text-xs sm:text-sm font-medium text-neutral-500">
+            لا توجد تقييمات لهذه المساحة بعد.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {reviews.map((review) => (
+              <div
+                key={review.id}
+                className="p-4 rounded-xl bg-neutral-50 border border-neutral-100"
+              >
+                <div className="flex items-center justify-between gap-3 mb-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-full bg-primary-100 text-primary text-xs font-extrabold flex items-center justify-center">
+                      {review.initials}
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-neutral">
+                        {review.userName}
+                      </h3>
+                      <span className="text-[11px] font-medium text-neutral-500">
+                        {review.createdAt}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-sm font-extrabold text-neutral">
-                      {review.name}
-                    </h3>
-                    <span className="text-[11px] font-medium text-neutral-500">
-                      {review.date}
-                    </span>
+
+                  <div className="flex items-center gap-0.5 text-amber-400">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        size={13}
+                        className={
+                          i < review.rating
+                            ? 'fill-amber-400'
+                            : 'text-neutral-200'
+                        }
+                      />
+                    ))}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-0.5 text-amber-400">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} size={13} className="fill-amber-400" />
-                  ))}
-                </div>
+                {review.comment && (
+                  <p className="text-xs sm:text-sm font-medium text-neutral-600 leading-relaxed">
+                    {review.comment}
+                  </p>
+                )}
               </div>
-
-              <p className="text-xs sm:text-sm font-medium text-neutral-600 leading-relaxed">
-                {review.comment}
-              </p>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )
 }
-

@@ -36,8 +36,15 @@ export function extractErrorMessage(
   const data = error.response?.data
 
   if (data) {
+    if (Array.isArray(data.errors) && data.errors.length > 0) {
+      const firstErr = data.errors[0]
+      if (typeof firstErr?.message === 'string' && firstErr.message.trim()) {
+        return firstErr.message
+      }
+    }
+
     if (typeof data.message === 'string' && data.message.trim()) {
-      if (data.errors && typeof data.errors === 'object') {
+      if (data.errors && typeof data.errors === 'object' && !Array.isArray(data.errors)) {
         const firstKey = Object.keys(data.errors)[0]
         const firstVal = data.errors[firstKey]
         if (Array.isArray(firstVal) && firstVal.length > 0) {
@@ -50,7 +57,7 @@ export function extractErrorMessage(
       return data.message
     }
 
-    if (data.errors && typeof data.errors === 'object') {
+    if (data.errors && typeof data.errors === 'object' && !Array.isArray(data.errors)) {
       const firstKey = Object.keys(data.errors)[0]
       const firstVal = data.errors[firstKey]
       if (Array.isArray(firstVal) && firstVal.length > 0) return firstVal[0]

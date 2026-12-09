@@ -1,709 +1,526 @@
 # Spotly Backend API Documentation
 
-توثيق كامل لجميع الـ **Endpoints** والـ **Request / Response** المطلوبة لتشغيل مشروع **Spotly** وربط الواجهة الأمامية (Frontend) بالباك إند.
+> Generated directly from the implemented Spotly Backend codebase (`/api/v1`).
 
----
+## Base URL
 
-## 1. القواعد العامة (General Conventions)
+```text
+http://localhost:8000/api/v1
+```
 
-- **Base URL**: `https://api.spotly.eg/api/v1` (أو `http://localhost:8000/api/v1`)
-- **Headers**:
-  - `Accept: application/json`
-  - `Content-Type: application/json` (أو `multipart/form-data` عند رفع الصور مثل إيصال InstaPay أو صور المساحات)
-  - `Authorization: Bearer <token>` (للـ Endpoints المحمية)
+## Authentication
 
-### هيكل الاستجابة الموحد (Standard Response Envelope)
+Protected endpoints require a JWT Bearer token in the `Authorization` header:
 
-**نجاح العملية (`200` / `201`):**
+```http
+Authorization: Bearer <jwt_token>
+```
+
+- **Roles**: `client`, `admin`
+- Deactivated users (`isActive: false`) are rejected with `403 Account is deactivated`.
+
+## Standard Response Formats
+
+### Success (`ApiResponse`)
+
 ```json
 {
   "success": true,
-  "message": "تمت العملية بنجاح",
+  "statusCode": 200,
+  "message": "Operation successful",
   "data": {}
 }
 ```
 
-**خطأ في التحقق (`422 Unprocessable Entity`):**
+> Note: `/api/v1/health`, `/api/v1/auth/register`, and `/api/v1/auth/login` return `{ "success": true, "message": "...", "data": { ... } }` without `statusCode`.
+
+### Error (`errorHandler` / `ApiError`)
+
 ```json
 {
   "success": false,
-  "message": "يرجى التحقق من البيانات المدخلة",
-  "errors": {
-    "email": ["البريد الإلكتروني مسجل بالفعل"]
-  }
+  "statusCode": 400,
+  "message": "Validation failed",
+  "errors": [
+    {
+      "field": "body.email",
+      "message": "Invalid email address"
+    }
+  ]
 }
 ```
 
-**غير مصرح (`401 Unauthorized`):**
+### Pagination Metadata
+
+Paginated list endpoints return `pagination` inside `data`:
+
 ```json
 {
-  "success": false,
-  "message": "انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى"
+  "currentPage": 1,
+  "limit": 10,
+  "totalItems": 25,
+  "totalPages": 3,
+  "hasNextPage": true,
+  "hasPrevPage": false
 }
 ```
 
 ---
 
-## 2. المصادقة والحسابات (Authentication)
-> الصفحات المرتبطة: `LoginPage`، `RegisterPage`، `Header`
+## 1. Health
 
-### 2.1 إنشاء حساب جديد
-`POST /auth/register`
+### `GET /api/v1/health`
 
-**Request Body:**
-```json
-{
-  "full_name": "محمد أحمد",
-  "email": "name@example.com",
-  "phone": "01012345678",
-  "password": "Password123!",
-  "password_confirmation": "Password123!",
-  "agreed_terms": true
-}
-```
+- **Access**: Public
+- **Response `200`**:
 
-**Response (`201 Created`):**
 ```json
 {
   "success": true,
-  "message": "تم إنشاء الحساب بنجاح",
+  "message": "Spotly API is running",
   "data": {
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "user": {
-      "id": 12,
-      "full_name": "محمد أحمد",
-      "email": "name@example.com",
-      "phone": "01012345678",
-      "role": "client",
-      "avatar": null
-    }
+    "environment": "development",
+    "timestamp": "2026-12-06T14:00:00.000Z"
   }
 }
 ```
 
-### 2.2 تسجيل الدخول
-`POST /auth/login`
+---
 
-**Request Body:**
-```json
-{
-  "email": "name@example.com",
-  "password": "Password123!",
-  "remember": true
-}
-```
+## 2. Authentication (`/api/v1/auth`)
 
-**Response (`200 OK`):**
+### `POST /api/v1/auth/register`
+
+- **Access**: Public (always creates a `client` account)
+- **Body** (`application/json`, `.strict()`):
+  - `full_name`: string (2–100 chars, required)
+  - `email`: valid email (required)
+  - `phone`: string (10–20 chars, required)
+  - `password`: string (8–64 chars, required)
+  - `password_confirmation`: string (must match `password`, required)
+  - `agreed_terms`: boolean (`true`, required)
+- **Response `201`**: `{ success: true, message, data: { user: { id, full_name, email, phone, role } } }`
+- **Errors**: `400` validation failed, `409` email already registered
+
+### `POST /api/v1/auth/login`
+
+- **Access**: Public
+- **Body** (`application/json`, `.strict()`):
+  - `email`: valid email (required)
+  - `password`: string (min 1 char, required)
+- **Response `200`**:
+
 ```json
 {
   "success": true,
-  "message": "تم تسجيل الدخول بنجاح",
+  "message": "Logged in successfully",
   "data": {
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "token": "<jwt_token>",
     "user": {
-      "id": 12,
-      "full_name": "محمد أحمد",
-      "email": "name@example.com",
-      "phone": "01012345678",
+      "id": "...",
+      "full_name": "...",
+      "email": "...",
+      "phone": "...",
       "role": "client"
     }
   }
 }
 ```
 
-### 2.3 بيانات المستخدم الحالي
-`GET /auth/me` *(Auth Required)*
-
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": {
-    "id": 12,
-    "full_name": "محمد أحمد",
-    "email": "name@example.com",
-    "phone": "01012345678",
-    "role": "client",
-    "created_at": "2024-11-01T10:00:00Z"
-  }
-}
-```
-
-### 2.4 تسجيل الخروج
-`POST /auth/logout` *(Auth Required)*
-
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "message": "تم تسجيل الخروج بنجاح"
-}
-```
+- **Errors**: `401` invalid credentials, `403` account deactivated
 
 ---
 
-## 3. البيانات الأساسية والرئيسية (Master Data & Home)
-> الصفحات والمكونات المرتبطة: `Hero`، `CategoriesSection`، `RecommednedSec`، `SpacesFilter`
+## 3. Users (`/api/v1/users`)
 
-### 3.1 البيانات المرجعية للمنصة (مدن، مناطق، أنواع المساحات، إعدادات إنستاباي)
-`GET /master-data`
+All endpoints require `authenticate`.
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": {
-    "cities": [
-      {
-        "id": 1,
-        "name": "القاهرة",
-        "districts": [
-          { "id": 10, "name": "الزمالك" },
-          { "id": 11, "name": "مصر الجديدة" },
-          { "id": 12, "name": "التجمع الخامس" }
-        ]
-      },
-      {
-        "id": 2,
-        "name": "الجيزة",
-        "districts": [
-          { "id": 20, "name": "6 أكتوبر" },
-          { "id": 21, "name": "الشيخ زايد" },
-          { "id": 22, "name": "المهندسين" }
-        ]
-      },
-      {
-        "id": 3,
-        "name": "الإسكندرية",
-        "districts": [
-          { "id": 30, "name": "محرم بك" },
-          { "id": 31, "name": "سموحة" },
-          { "id": 32, "name": "محطة الرمل" }
-        ]
-      }
-    ],
-    "space_types": [
-      { "id": 1, "slug": "kiosks", "name": "أكشاك تجارية", "subtitle": "مواقع حيوية بالمولات" },
-      { "id": 2, "slug": "popup", "name": "محلات مؤقتة", "subtitle": "Pop-up Stores" },
-      { "id": 3, "slug": "booths", "name": "أجنحة معارض", "subtitle": "لعرض المنتجات" },
-      { "id": 4, "slug": "malls", "name": "داخل المولات", "subtitle": "إقبال جماهيري ضخم" },
-      { "id": 5, "slug": "events", "name": "مساحات فعاليات", "subtitle": "للحفلات والإطلاقات" }
-    ],
-    "price_range": {
-      "min": 500,
-      "max": 25000,
-      "currency": "EGP"
-    },
-    "payment": {
-      "method": "instapay",
-      "ipa": "spotly@instapay",
-      "phone": "01000000000",
-      "beneficiary_name": "Spotly Commercial Spaces"
-    }
-  }
-}
-```
+### `GET /api/v1/users/me`
 
-### 3.2 المساحات المميزة (Recommended)
-`GET /spaces/recommended`
+- **Access**: `client`, `admin`
+- **Response `200`**: `data.user` (`id`, `full_name`, `email`, `phone`, `role`, `avatar`, `is_active`, `created_at`, `updated_at`)
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": [
-    {
-      "id": 1,
-      "title": "كشك تجاري في سيتي سنتر الإسكندرية",
-      "location": "الإسكندرية، محرم بك",
-      "area": 12,
-      "area_label": "12 م²",
-      "price": 800,
-      "period": "يوم",
-      "badge": "متاح فوراً",
-      "image": "https://cdn.spotly.eg/spaces/1/main.png"
-    }
-  ]
-}
-```
+### `PATCH /api/v1/users/me`
+
+- **Access**: `client`, `admin`
+- **Body** (`.strict()`, at least one field required):
+  - `full_name` (optional, 2–100 chars)
+  - `phone` (optional, 10–20 chars)
+  - `avatar` (optional, valid URL or `null`)
+- **Note**: `email`, `role`, `isActive`, and `password` are rejected (`400`).
+- **Response `200`**: updated `data.user`
+
+### `PATCH /api/v1/users/me/password`
+
+- **Access**: `client`, `admin`
+- **Body** (`.strict()`):
+  - `current_password`: string (required)
+  - `new_password`: string (8–64 chars, must differ from `current_password`)
+  - `password_confirmation`: string (must match `new_password`)
+- **Response `200`**: `Password changed successfully`
+- **Errors**: `401` incorrect current password, `400` validation error
+
+### `GET /api/v1/users`
+
+- **Access**: `admin`
+- **Query** (`.strict()`): `page`, `limit`, `search` (matches `fullName`/`email`/`phone`), `role` (`client` | `admin`), `is_active` (`"true"` | `"false"`), `sort` (`newest` | `oldest` | `name_asc` | `name_desc`)
+- **Response `200`**: `data: { users, pagination }`
+
+### `GET /api/v1/users/:id`
+
+- **Access**: `admin`
+- **Response `200`**: `data.user` (`404` if not found, `400` invalid ObjectId)
+
+### `PATCH /api/v1/users/:id/activate`
+
+- **Access**: `admin`
+- **Response `200`**: `data.user` (`is_active: true`)
+
+### `PATCH /api/v1/users/:id/deactivate`
+
+- **Access**: `admin`
+- **Rules**: Cannot deactivate own account (`400`) or another `admin` (`403`).
+- **Response `200`**: `data.user` (`is_active: false`)
 
 ---
 
-## 4. استكشاف المساحات وتفاصيل المساحة (Spaces)
-> الصفحات المرتبطة: `SpacesPage`، `SpaceDetailsPage`، `ProductCard`
+## 4. Categories (`/api/v1/categories`)
 
-### 4.1 قائمة المساحات مع الفلترة والترتيب والترقيم
-`GET /spaces`
+### `GET /api/v1/categories`
 
-**Query Parameters:**
-| Parameter | Type | Description |
-| :--- | :--- | :--- |
-| `city_id` | number | رقم المدينة |
-| `district_id` | number | رقم المنطقة |
-| `type` | string / array | نوع المساحة (مثال: `popup,kiosks`) |
-| `min_price` | number | الحد الأدنى للسعر اليومي |
-| `max_price` | number | الحد الأقصى للسعر اليومي |
-| `min_area` | number | الحد الأدنى للمساحة بالمتر المربع |
-| `max_area` | number | الحد الأقصى للمساحة بالمتر المربع |
-| `duration` | string | `daily \| weekly \| monthly` |
-| `start_date` | string | `YYYY-MM-DD` |
-| `end_date` | string | `YYYY-MM-DD` |
-| `sort` | string | `newest \| price_asc \| price_desc \| top_rated` |
-| `page` | number | رقم الصفحة (افتراضي `1`) |
-| `per_page` | number | عدد العناصر في الصفحة (افتراضي `6`) |
+- **Access**: Public
+- **Query** (`.strict()`): `page`, `limit`
+- **Behavior**: Returns active categories (`isActive: true`) sorted by `sortOrder`, `name`.
+- **Response `200`**: `data: { categories, pagination }`
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": {
-    "items": [
-      {
-        "id": 101,
-        "title": "مساحة الزمالك الإبداعية",
-        "location": "القاهرة، الزمالك",
-        "area": 120,
-        "area_label": "120 م²",
-        "price": 3500,
-        "period": "يوم",
-        "badge": "متاح الآن",
-        "is_favorited": false,
-        "rating": 4.9,
-        "reviews_count": 38,
-        "image": "https://cdn.spotly.eg/spaces/101/main.png"
-      }
-    ],
-    "meta": {
-      "current_page": 1,
-      "last_page": 8,
-      "per_page": 6,
-      "total": 48
-    }
-  }
-}
-```
+### `GET /api/v1/categories/:id`
 
-### 4.2 تفاصيل مساحة محددة
-`GET /spaces/:id`
+- **Access**: Public
+- **Response `200`**: `data.category` (`404` if missing or inactive)
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": {
-    "id": 101,
-    "title": "كشك تجاري مجهز في سيتي سنتر الإسكندرية",
-    "category_label": "معرض تجاري فاخر",
-    "location": "الإسكندرية، محرم بك",
-    "address": "محرم بك، الإسكندرية، بجوار المدخل الرئيسي للمركز التجاري",
-    "coordinates": {
-      "lat": 31.1992,
-      "lng": 29.9097
-    },
-    "area": 12,
-    "height": 3.2,
-    "min_booking_days": 3,
-    "store_type": "كشك تجاري داخلي",
-    "price_per_day": 800,
-    "service_fee_fixed": 200,
-    "vat_percentage": 14,
-    "availability_badge": "متاح للحجز الفوري",
-    "description": "مساحة تجارية استثنائية (كشك مجهز بالكامل) تقع في قلب سيتي سنتر الإسكندرية...",
-    "is_favorited": false,
-    "rating": 4.8,
-    "reviews_count": 24,
-    "images": [
-      { "id": 1, "url": "https://cdn.spotly.eg/spaces/101/1.png", "is_main": true, "label": "الواجهة الرئيسية" },
-      { "id": 2, "url": "https://cdn.spotly.eg/spaces/101/2.png", "is_main": false, "label": null }
-    ],
-    "owner": {
-      "id": 5,
-      "name": "أحمد محمد",
-      "initials": "أ ح",
-      "is_verified": true,
-      "response_time": "استجابة خلال ساعة",
-      "managed_spaces_count": 14
-    },
-    "amenities": [
-      { "key": "lighting", "label": "إضاءة كاملة" },
-      { "key": "ac", "label": "تكييف مركزي" },
-      { "key": "security", "label": "حراسة أمنية 24/7" },
-      { "key": "wifi", "label": "واي فاي فائق السرعة" },
-      { "key": "power", "label": "مقابس كهربائية متعددة" },
-      { "key": "parking", "label": "مواقف سيارات متاحة" }
-    ],
-    "unavailable_dates": ["2024-11-10", "2024-11-11", "2024-11-12"],
-    "reviews": [
-      {
-        "id": 1,
-        "user_name": "محمود كريم",
-        "user_initials": "م ك",
-        "rating": 5,
-        "comment": "مساحة رائعة جداً وخدمات ممتازة...",
-        "created_at_human": "منذ أسبوعين"
-      }
-    ]
-  }
-}
-```
+### `POST /api/v1/categories`
 
-### 4.3 إضافة تقييم لمساحة
-`POST /spaces/:id/reviews` *(Auth Required)*
+- **Access**: `admin`
+- **Body** (`.strict()`): `name` (2–100), `slug` (lowercase alphanumeric + hyphens), `description` (optional, max 500), `icon` (optional, string or `null`), `sort_order` (optional, int >= 0)
+- **Response `201`**: `data.category` (`409` duplicate slug)
 
-**Request Body:**
-```json
-{
-  "rating": 5,
-  "comment": "الكشك مجهز بالكامل والتعامل ممتاز."
-}
-```
+### `PATCH /api/v1/categories/:id`
 
-**Response (`201 Created`):**
-```json
-{
-  "success": true,
-  "message": "تم إضافة تقييمك بنجاح",
-  "data": {
-    "id": 25,
-    "user_name": "محمد أحمد",
-    "rating": 5,
-    "comment": "الكشك مجهز بالكامل والتعامل ممتاز.",
-    "created_at_human": "الآن"
-  }
-}
-```
+- **Access**: `admin`
+- **Body** (`.strict()`, >= 1 field): `name`, `slug`, `description`, `icon`, `sort_order`
+- **Response `200`**: `data.category`
 
-### 4.4 حفظ / إزالة المساحة من المفضلة
-`POST /spaces/:id/favorite` *(Auth Required)*
+### `PATCH /api/v1/categories/:id/activate` & `PATCH /api/v1/categories/:id/deactivate`
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": {
-    "is_favorited": true
-  }
-}
-```
+- **Access**: `admin`
+- **Response `200`**: `data.category`
 
 ---
 
-## 5. الحجوزات والدفع عبر إنستاباي (Bookings & Checkout)
-> الصفحات المرتبطة: `SpaceBookingCard`، `CheckoutPage`، `Orders` (`حجوزاتي`)
+## 5. Cities (`/api/v1/cities`)
 
-### 5.1 حساب تكلفة الحجز قبل التأكيد
-`POST /bookings/calculate`
+### `GET /api/v1/cities`
 
-**Request Body:**
-```json
-{
-  "space_id": 101,
-  "start_date": "2024-11-01",
-  "end_date": "2024-11-07"
-}
-```
+- **Access**: Public
+- **Query** (`.strict()`): `page`, `limit`
+- **Behavior**: Returns active cities sorted by `sortOrder`, `name`.
+- **Response `200`**: `data: { cities, pagination }`
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": {
-    "days": 6,
-    "daily_price": 2500,
-    "subtotal": 15000,
-    "service_fee": 1500,
-    "vat_percentage": 14,
-    "vat_amount": 2100,
-    "total": 18600,
-    "currency": "EGP"
-  }
-}
-```
+### `GET /api/v1/cities/:id`
 
-### 5.2 إرسال طلب حجز جديد (التحويل عبر InstaPay)
-`POST /bookings` *(Auth Required — `multipart/form-data`)*
+- **Access**: Public
+- **Response `200`**: `data.city` (`404` if missing or inactive)
 
-**Form Data:**
-| Field | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `space_id` | number | Yes | رقم المساحة |
-| `start_date` | string | Yes | تاريخ البدء `YYYY-MM-DD` |
-| `end_date` | string | Yes | تاريخ الانتهاء `YYYY-MM-DD` |
-| `payment_method` | string | Yes | `instapay` |
-| `instapay_sender` | string | Yes | حساب إنستاباي أو رقم الهاتف المُحوّل منه |
-| `receipt_image` | file | Yes | صورة إيصال التحويل (`png, jpg, pdf`, max 5MB) |
-| `agreed_terms` | boolean | Yes | `true` |
-| `subscribe_offers` | boolean | No | الاشتراك في العروض |
+### `POST /api/v1/cities`
 
-**Response (`201 Created`):**
-```json
-{
-  "success": true,
-  "message": "تم إرسال طلب الحجز وإيصال التحويل بنجاح، جاري المراجعة",
-  "data": {
-    "id": 849,
-    "code": "SPT-2023-849",
-    "status": "pending",
-    "total": 18600,
-    "receipt_url": "https://cdn.spotly.eg/receipts/849.jpg"
-  }
-}
-```
+- **Access**: `admin`
+- **Body** (`.strict()`): `name` (2–100), `slug`, `sort_order` (optional, int >= 0)
+- **Response `201`**: `data.city` (`409` duplicate slug)
 
-### 5.3 حجوزات المستخدم الحالي (`حجوزاتي`)
-`GET /bookings` *(Auth Required)*
+### `PATCH /api/v1/cities/:id`
 
-**Query Parameters:**
-- `status`: `all | pending | approved | completed | cancelled`
-- `search`: البحث برقم الحجز أو اسم المساحة
-- `page`: رقم الصفحة
+- **Access**: `admin`
+- **Body** (`.strict()`, >= 1 field): `name`, `slug`, `sort_order`
+- **Response `200`**: `data.city`
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": {
-    "counts": {
-      "all": 12,
-      "pending": 3,
-      "approved": 4,
-      "completed": 3,
-      "cancelled": 2
-    },
-    "items": [
-      {
-        "id": 849,
-        "code": "SPT-2023-849",
-        "status": "pending",
-        "space": {
-          "id": 101,
-          "title": "معرض الأفق التجاري - الزمالك",
-          "image": "https://cdn.spotly.eg/spaces/101/main.png"
-        },
-        "start_date": "2023-10-15",
-        "end_date": "2023-10-22",
-        "days": 7,
-        "date_range_label": "15 أكتوبر 2023 - 22 أكتوبر 2023 (7 أيام)",
-        "total": 14500,
-        "currency": "EGP",
-        "can_cancel": true,
-        "can_print_invoice": false,
-        "can_review": false
-      }
-    ],
-    "meta": {
-      "current_page": 1,
-      "last_page": 3,
-      "per_page": 4,
-      "total": 12
-    }
-  }
-}
-```
+### `PATCH /api/v1/cities/:id/activate` & `PATCH /api/v1/cities/:id/deactivate`
 
-### 5.4 إلغاء طلب حجز (للحالات قيد المراجعة)
-`PATCH /bookings/:id/cancel` *(Auth Required)*
-
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "message": "تم إلغاء طلب الحجز بنجاح",
-  "data": {
-    "id": 849,
-    "status": "cancelled"
-  }
-}
-```
-
-### 5.5 فاتورة الحجز (للحجوزات المقبولة)
-`GET /bookings/:id/invoice` *(Auth Required)*
-
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": {
-    "invoice_number": "INV-2023-812",
-    "booking_code": "SPT-2023-812",
-    "issued_at": "2023-11-01",
-    "client_name": "محمد أحمد",
-    "space_title": "قاعة النخبة للمؤتمرات والفعاليات",
-    "subtotal": 6800,
-    "service_fee": 400,
-    "vat_amount": 1000,
-    "total": 8200,
-    "payment_method": "InstaPay",
-    "pdf_url": "https://cdn.spotly.eg/invoices/INV-2023-812.pdf"
-  }
-}
-```
+- **Access**: `admin`
+- **Response `200`**: `data.city`
 
 ---
 
-## 6. لوحة تحكم الإدارة (Admin Panel)
-> الصفحات والمكونات المرتبطة: `AdminPage`، `AdminOverview`، `AdminSpaces`، `AdminBookings`، `AdminUsers`، `AdminSettings`
-> *جميع الـ Endpoints التالية تتطلب صلاحية `role === 'admin'`*
+## 6. Districts (`/api/v1/districts`)
 
-### 6.1 إحصائيات النظرة العامة
-`GET /admin/overview`
+### `GET /api/v1/districts`
 
-**Response (`200 OK`):**
+- **Access**: Public
+- **Query** (`.strict()`): `page`, `limit`, `city_id` (ObjectId, optional)
+- **Behavior**: Returns active districts belonging to active cities, sorted by `sortOrder`, `name`.
+- **Response `200`**: `data: { districts, pagination }`
+
+### `GET /api/v1/districts/:id`
+
+- **Access**: Public
+- **Response `200`**: `data.district` (`404` if district or parent city is missing/inactive)
+
+### `POST /api/v1/districts`
+
+- **Access**: `admin`
+- **Body** (`.strict()`): `name` (2–100), `slug`, `city_id` (ObjectId, must exist & be active), `sort_order` (optional, int >= 0)
+- **Response `201`**: `data.district` (`404` missing city, `400` inactive city, `409` duplicate `(city, slug)`)
+
+### `PATCH /api/v1/districts/:id`
+
+- **Access**: `admin`
+- **Body** (`.strict()`, >= 1 field): `name`, `slug`, `city_id`, `sort_order`
+- **Response `200`**: `data.district`
+
+### `PATCH /api/v1/districts/:id/activate` & `PATCH /api/v1/districts/:id/deactivate`
+
+- **Access**: `admin`
+- **Rules**: Activating fails (`400`) if the parent city is inactive.
+- **Response `200`**: `data.district`
+
+---
+
+## 7. Spaces (`/api/v1/spaces`)
+
+### `GET /api/v1/spaces`
+
+- **Access**: Public
+- **Query** (`.strict()`): `page`, `limit`, `search`, `category` (ObjectId), `city` (ObjectId), `district` (ObjectId), `min_price`, `max_price`, `sort_by` (`newest` | `price_asc` | `price_desc`)
+- **Behavior**: Returns `published` spaces only.
+- **Response `200`**: `data: { spaces, pagination }`
+
+### `GET /api/v1/spaces/featured`
+
+- **Access**: Public
+- **Query** (`.strict()`): `page`, `limit`
+- **Behavior**: Returns spaces with `status: "published"` and `isFeatured: true`, sorted by `{ updatedAt: -1, createdAt: -1 }`.
+- **Response `200`**: `data: { spaces, pagination }`
+
+### `GET /api/v1/spaces/:id`
+
+- **Access**: Public (optional Bearer token)
+- **Behavior**: Public/`client` users see `published` spaces only (`404` for `draft`/`archived`); `admin` tokens can access spaces in any status.
+- **Response `200`**: `data.space`
+
+### `POST /api/v1/spaces`
+
+- **Access**: `admin`
+- **Body**: `multipart/form-data` (`.strict()`)
+  - Files: `images` (up to 10 files, `image/jpeg`, `image/png`, `image/webp`, max 5MB each)
+  - Fields: `title`, `description`, `category`, `city`, `district`, `address`, `area`, `height` (optional), `price_per_day`, `min_booking_days` (optional), `amenities` (JSON array or comma-separated string, optional), `longitude`, `latitude` (optional)
+- **Behavior**: Validates active category/city/district (district must belong to city). Starts in `draft` status. Cleans up uploaded Cloudinary images if DB creation fails.
+- **Response `201`**: `data.space`
+
+### `PATCH /api/v1/spaces/:id`
+
+- **Access**: `admin`
+- **Body**: `multipart/form-data` or `application/json` (`.strict()`) — partial update of allowed fields; new `images` are appended to existing images.
+- **Response `200`**: `data.space`
+
+### `PATCH /api/v1/spaces/:id/status`
+
+- **Access**: `admin`
+- **Body** (`.strict()`): `{ "status": "draft" | "published" | "archived" }`
+- **Response `200`**: `data.space`
+
+### `PATCH /api/v1/spaces/:id/featured`
+
+- **Access**: `admin`
+- **Body** (`.strict()`): `{ "is_featured": true | false }`
+- **Rules**: Only `published` spaces can be marked `is_featured: true` (`400` otherwise).
+- **Response `200`**: `data.space`
+
+---
+
+## 8. Favorites (`/api/v1/favorites`)
+
+All endpoints require `authenticate` and `authorize("client")`.
+
+### `POST /api/v1/favorites/:spaceId`
+
+- **Response `201`**: `data.favorite` (`id`, `space_id`, `created_at`)
+- **Errors**: `404` missing space, `400` non-published space, `409` duplicate favorite
+
+### `GET /api/v1/favorites`
+
+- **Query** (`.strict()`): `page`, `limit`
+- **Behavior**: Returns only the current client's favorites for `published` spaces with populated `space` details (`id`, `title`, `description`, `category`, `city`, `district`, `address`, `area`, `price_per_day`, `cover_image`, `rating_average`, `reviews_count`).
+- **Response `200`**: `data: { favorites, pagination }`
+
+### `DELETE /api/v1/favorites/:spaceId`
+
+- **Response `200`**: `Space removed from favorites` (`404` if favorite not found for current user)
+
+---
+
+## 9. Bookings (`/api/v1/bookings`)
+
+All endpoints require `authenticate`.
+
+### `POST /api/v1/bookings`
+
+- **Access**: `client`
+- **Body** (`.strict()`): `space_id` (ObjectId), `start_date` (ISO date), `end_date` (ISO date > `start_date`)
+- **Rules**: Space must be `published`; `start_date >= today`; `days >= space.minBookingDays`; overlaps checked against `approved` bookings (start-inclusive, end-exclusive); `days` and `pricing` snapshot calculated from global `Settings`; starts in `pending` status.
+- **Response `201`**: `data` contains the created Booking document.
+
+### `GET /api/v1/bookings`
+
+- **Access**: `client` (own bookings only), `admin` (all bookings)
+- **Query** (`.strict()`): `page`, `limit`
+- **Response `200`**: `data: { bookings, pagination }`
+
+### `GET /api/v1/bookings/:id`
+
+- **Access**: `client` (own booking only, `403` otherwise), `admin` (any booking)
+- **Response `200`**: `data` contains Booking document.
+
+### `PATCH /api/v1/bookings/:id/approve`
+
+- **Access**: `admin`
+- **Behavior**: Runs inside a MongoDB transaction with Space write-lock, re-checks overlapping approved bookings (`409` on conflict), sets `status: "approved"`.
+- **Response `200`**: updated Booking
+
+### `PATCH /api/v1/bookings/:id/reject`
+
+- **Access**: `admin`
+- **Body** (`.strict()`): `{ "rejection_reason": "..." }` (3–500 chars)
+- **Response `200`**: updated Booking
+
+### `PATCH /api/v1/bookings/:id/cancel`
+
+- **Access**: `client` (owner only, `pending` or `approved` bookings only)
+- **Response `200`**: updated Booking
+
+### `PATCH /api/v1/bookings/:id/complete`
+
+- **Access**: `admin` (`approved` bookings only, and only when `now >= endDate`)
+- **Response `200`**: updated Booking
+
+---
+
+## 10. Payments (`/api/v1/payments`)
+
+All endpoints require `authenticate`.
+
+### `POST /api/v1/payments/bookings/:bookingId/receipt`
+
+- **Access**: `client` (booking owner only, booking must be `approved`)
+- **Body**: `multipart/form-data` (`.strict()`)
+  - File: `receipt` (required, JPEG/PNG/WebP <= 5MB)
+  - Fields: `sender_name` (optional, max 100), `sender_phone` (optional, max 20)
+- **Behavior**: Uses `booking.pricing.total` and `booking.pricing.currency`. Rejects duplicate if `pending_verification` or `verified`. If `rejected`, updates the existing Payment document and deletes the old Cloudinary receipt.
+- **Response `201`**: `data` contains Payment document.
+
+### `GET /api/v1/payments`
+
+- **Access**: `client` (own bookings' payments), `admin` (all payments)
+- **Query** (`.strict()`): `page`, `limit`
+- **Response `200`**: `data: { payments, pagination }`
+
+### `GET /api/v1/payments/:paymentId`
+
+- **Access**: `client` (own payment only), `admin` (any payment)
+- **Response `200`**: `data` contains Payment document.
+
+### `PATCH /api/v1/payments/:paymentId/verify`
+
+- **Access**: `admin` (only `pending_verification` payments)
+- **Response `200`**: updated Payment (`status: "verified"`)
+
+### `PATCH /api/v1/payments/:paymentId/reject`
+
+- **Access**: `admin` (only `pending_verification` payments)
+- **Body** (`.strict()`): `{ "rejection_reason": "..." }` (3–500 chars)
+- **Response `200`**: updated Payment (`status: "rejected"`)
+
+---
+
+## 11. Reviews (`/api/v1/reviews`)
+
+### `GET /api/v1/reviews/spaces/:spaceId`
+
+- **Access**: Public
+- **Query** (`.strict()`): `page`, `limit`
+- **Behavior**: Returns visible reviews (`isVisible: true`) for a `published` space (`404` if space missing/unpublished).
+- **Response `200`**: `data: { reviews, pagination }`
+
+### `POST /api/v1/reviews`
+
+- **Access**: `client`
+- **Body** (`.strict()`): `booking_id` (ObjectId), `rating` (integer 1–5), `comment` (optional, max 1000 chars)
+- **Rules**: Booking must belong to client, be `completed`, and have a `verified` payment. One review per booking (`409` on duplicate). Updates Space `ratingAverage` and `reviewsCount` transactionally.
+- **Response `201`**: `data: { review }`
+
+### `GET /api/v1/reviews/my-reviews`
+
+- **Access**: `client`
+- **Query** (`.strict()`): `page`, `limit`
+- **Response `200`**: `data: { reviews, pagination }`
+
+### `GET /api/v1/reviews`
+
+- **Access**: `admin`
+- **Query** (`.strict()`): `page`, `limit`, `is_visible` (`"true"` | `"false"`), `rating` (int 1–5), `space_id` (ObjectId)
+- **Response `200`**: `data: { reviews, pagination }`
+
+### `PATCH /api/v1/reviews/:reviewId/visibility`
+
+- **Access**: `admin`
+- **Body** (`.strict()`): `{ "is_visible": true | false }`
+- **Behavior**: Updates visibility and recalculates Space `ratingAverage` and `reviewsCount` transactionally.
+- **Response `200`**: `data: { review }`
+
+### `DELETE /api/v1/reviews/:reviewId`
+
+- **Access**: `admin`
+- **Behavior**: Deletes review and recalculates Space `ratingAverage` and `reviewsCount` transactionally.
+- **Response `200`**: `Review deleted successfully`
+
+---
+
+## 12. Settings (`/api/v1/settings`)
+
+### `GET /api/v1/settings`
+
+- **Access**: Public
+- **Response `200`**:
+
 ```json
 {
   "success": true,
+  "statusCode": 200,
+  "message": "Settings retrieved successfully",
   "data": {
-    "kpis": {
-      "total_revenue": 248500,
-      "revenue_growth": "+18.4%",
-      "active_bookings": 42,
-      "bookings_growth": "+12%",
-      "total_spaces": 128,
-      "new_spaces_label": "+7 جديدة",
-      "pending_instapay_count": 6
-    },
-    "monthly_revenue": [
-      { "month": "يونيو", "amount": 24000 },
-      { "month": "يوليو", "amount": 35000 },
-      { "month": "أغسطس", "amount": 30000 },
-      { "month": "سبتمبر", "amount": 48000 },
-      { "month": "أكتوبر", "amount": 62000 },
-      { "month": "نوفمبر", "amount": 54000 }
-    ],
-    "pending_instapay_requests": [
-      {
-        "id": 849,
-        "code": "SPT-2023-849",
-        "client_name": "محمود كريم",
-        "space_title": "معرض الأفق التجاري - الزمالك",
-        "total": 14500,
-        "instapay_sender": "mahmoud@instapay",
-        "receipt_url": "https://cdn.spotly.eg/receipts/849.jpg"
-      }
-    ]
-  }
-}
-```
-
-### 6.2 إدارة المساحات (Admin CRUD)
-- `GET /admin/spaces` — جلب كل المساحات مع الحالة (`متاح | محجوز | قيد المراجعة`)
-- `POST /admin/spaces` — إضافة مساحة جديدة (`multipart/form-data`)
-- `PUT /admin/spaces/:id` — تعديل بيانات مساحة
-- `DELETE /admin/spaces/:id` — حذف مساحة
-
-**Request (`POST /admin/spaces`):**
-```json
-{
-  "title": "كشك تجاري في سيتي سنتر الإسكندرية",
-  "city_id": 3,
-  "district_id": 30,
-  "type_id": 1,
-  "area": 12,
-  "height": 3.2,
-  "price_per_day": 800,
-  "min_booking_days": 3,
-  "description": "...",
-  "amenities": ["lighting", "ac", "security", "wifi"]
-}
-```
-
-**Response (`200 OK` / `201 Created`):**
-```json
-{
-  "success": true,
-  "message": "تم حفظ المساحة بنجاح",
-  "data": {
-    "id": 129,
-    "title": "كشك تجاري في سيتي سنتر الإسكندرية",
-    "status": "available"
-  }
-}
-```
-
-### 6.3 إدارة الحجوزات ومراجعة إيصالات إنستاباي
-- `GET /admin/bookings?status=pending&page=1`
-- `PATCH /admin/bookings/:id/approve` — تأكيد استلام التحويل واعتماد الحجز
-- `PATCH /admin/bookings/:id/reject` — رفض الحجز
-
-**Request (`PATCH /admin/bookings/:id/reject`):**
-```json
-{
-  "reason": "صورة إيصال التحويل غير واضحة"
-}
-```
-
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "message": "تم تحديث حالة الحجز بنجاح",
-  "data": {
-    "id": 849,
-    "status": "approved"
-  }
-}
-```
-
-### 6.4 المستخدمين وملاك المساحات
-`GET /admin/users?role=all&page=1`
-
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": {
-    "items": [
-      {
-        "id": 5,
-        "name": "أحمد محمد",
-        "email": "ahmed@spotly.eg",
-        "phone": "01012345678",
-        "role": "owner",
-        "activity_label": "14 مساحة"
-      },
-      {
-        "id": 12,
-        "name": "محمود كريم",
-        "email": "mahmoud@gmail.com",
-        "phone": "01123456789",
-        "role": "client",
-        "activity_label": "5 حجوزات"
-      }
-    ],
-    "meta": {
-      "current_page": 1,
-      "last_page": 5,
-      "total": 45
+    "settings": {
+      "service_fee_type": "percentage",
+      "service_fee_value": 10,
+      "vat_percentage": 14,
+      "currency": "EGP",
+      "instapay_receiver_name": "",
+      "instapay_receiver_phone": ""
     }
   }
 }
 ```
 
-### 6.5 إعدادات المنصة العامة
-- `GET /admin/settings`
-- `PUT /admin/settings`
+### `GET /api/v1/settings/admin`
 
-**Request Body (`PUT /admin/settings`):**
-```json
-{
-  "platform_name": "Spotly",
-  "commission_percentage": 10,
-  "instapay_ipa": "spotly@instapay",
-  "support_phone": "01000000000"
-}
-```
+- **Access**: `admin`
+- **Response `200`**: Complete settings including `id`, `key`, `created_at`, `updated_at`.
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "message": "تم حفظ الإعدادات بنجاح",
-  "data": {
-    "platform_name": "Spotly",
-    "commission_percentage": 10,
-    "instapay_ipa": "spotly@instapay",
-    "support_phone": "01000000000"
-  }
-}
-```
+### `PATCH /api/v1/settings`
 
+- **Access**: `admin`
+- **Body** (`.strict()`, >= 1 field):
+  - `service_fee_type`: `"fixed" | "percentage"`
+  - `service_fee_value`: number >= 0
+  - `vat_percentage`: number 0–100
+  - `currency`: string 1–10 chars
+  - `instapay_receiver_name`: string max 100 chars
+  - `instapay_receiver_phone`: string 10–20 chars (`/^[0-9+\-\s()]+$/`)
+- **Response `200`**: updated admin `data.settings`

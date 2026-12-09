@@ -22,10 +22,27 @@ export function normalizeUser(raw = null) {
   };
 }
 
-export function buildLoginPayload({ email, password, remember = false }) {
+export function buildLoginPayload({ email, password }) {
   return {
     email: String(email || "").trim(),
     password: String(password || ""),
-    // remember: Boolean(remember),
+  };
+}
+
+export function buildRegisterPayload({
+  fullName,
+  email,
+  phone,
+  password,
+  passwordConfirmation,
+  agreedTerms,
+}) {
+  return {
+    full_name: String(fullName || "").trim(),
+    email: String(email || "").trim(),
+    phone: String(phone || "").trim(),
+    password: String(password || ""),
+    password_confirmation: String(passwordConfirmation || ""),
+    agreed_terms: Boolean(agreedTerms),
   };
 }

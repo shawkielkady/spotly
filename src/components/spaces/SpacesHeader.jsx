@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 
-export default function SpacesHeader() {
+export default function SpacesHeader({ sortBy = 'newest', onSortChange }) {
   return (
     <>
       {/* Breadcrumb */}
@@ -29,17 +29,16 @@ export default function SpacesHeader() {
             ترتيب حسب:
           </span>
           <select
-            defaultValue="الأحدث"
+            value={sortBy}
+            onChange={(e) => onSortChange?.(e.target.value)}
             className="h-10 px-3.5 rounded-xl bg-white border border-neutral-200 text-sm font-bold text-neutral outline-none cursor-pointer focus:border-primary"
           >
-            <option value="الأحدث">الأحدث</option>
-            <option value="الأقل سعراً">الأقل سعراً</option>
-            <option value="الأعلى سعراً">الأعلى سعراً</option>
-            <option value="الأعلى تقييماً">الأعلى تقييماً</option>
+            <option value="newest">الأحدث</option>
+            <option value="price_asc">الأقل سعراً</option>
+            <option value="price_desc">الأعلى سعراً</option>
           </select>
         </div>
       </div>
     </>
   )
 }
-
