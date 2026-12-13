@@ -5,6 +5,7 @@ import { fetchPublicSettings } from './data/settings'
 import { fetchCities, fetchDistricts } from './data/locations'
 import { fetchCategories } from './data/categories'
 import Header from './shared components/Header'
+import Footer from './shared components/Footer'
 import HomePage from './pages/HomePage'
 import SpacesPage from './pages/SpacesPage'
 import SpaceDetailsPage from './pages/SpaceDetailsPage'
@@ -13,6 +14,8 @@ import About from './pages/About'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import Orders from './pages/Orders'
+import UsagePolicyPage from './pages/UsagePolicyPage'
+import TermsPage from './pages/TermsPage'
 import AdminLayout from './components/admin/AdminLayout'
 import AdminOverview from './components/admin/AdminOverview'
 import AdminSpaces from './components/admin/AdminSpaces'
@@ -56,6 +59,9 @@ function App() {
           <Route path="/orders" element={<Orders />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/usage-policy" element={<UsagePolicyPage />} />
+          <Route path="/privacy-policy" element={<UsagePolicyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
 
           {/* Admin Dashboard Nested Routes */}
           <Route path="/admin" element={<AdminLayout />}>
@@ -79,6 +85,7 @@ function App() {
           <Route path="*" element={<HomePage />} />
         </Routes>
       </main>
+      {!isAdminRoute && <Footer />}
     </div>
   )
 }

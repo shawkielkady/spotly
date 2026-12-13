@@ -1,46 +1,34 @@
-import { useState } from 'react'
+import { AlertCircle, Loader2, RefreshCw } from 'lucide-react'
 import AdminPageHeader from './ui/AdminPageHeader'
 import Pagination from '../../shared components/ui/Pagination'
 import UsersFiltersBar from './users/UsersFiltersBar'
 import UsersTable from './users/UsersTable'
-import { USERS_DATA } from '../../data/admin/usersData'
+import { useAdminUsers } from './users/useAdminUsers'
 
 export default function AdminUsers() {
-  const [users, setUsers] = useState(USERS_DATA)
-  const [search, setSearch] = useState('')
-  const [roleFilter, setRoleFilter] = useState('all')
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [sortBy, setSortBy] = useState('newest')
+  const {
+    users,
+    pagination,
+    loading,
+    togglingId,
+    error,
+    page,
+    setPage,
+    search,
+    roleFilter,
+    statusFilter,
+    sortBy,
+    handleSearchChange,
+    handleRoleChange,
+    handleStatusChange,
+    handleSortChange,
+    handleResetFilters,
+    handleToggleStatus,
+    refresh,
+  } = useAdminUsers()
 
-  const filteredUsers = users
-    .filter((u) => {
-      if (
-        search &&
-        !u.fullName.includes(search) &&
-        !u.email.toLowerCase().includes(search.toLowerCase()) &&
-        !u.phone.includes(search)
-      ) {
-        return false
-      }
-      if (roleFilter !== 'all' && u.role !== roleFilter) return false
-      if (statusFilter !== 'all' && u.status !== statusFilter) return false
-      return true
-    })
-    .sort((a, b) => {
-      if (sortBy === 'bookings') return b.bookingsCount - a.bookingsCount
-      if (sortBy === 'name') return a.fullName.localeCompare(b.fullName, 'ar')
-      return b.registeredAt.localeCompare(a.registeredAt)
-    })
-
-  const toggleUserStatus = (id) => {
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === id
-          ? { ...u, status: u.status === 'active' ? 'inactive' : 'active' }
-          : u
-      )
-    )
-  }
+  const totalPages = Math.max(1, pagination?.totalPages || 1)
+  const totalCount = pagination?.total ?? users.length
 
   return (
     <div className="space-y-6">
@@ -51,26 +39,59 @@ export default function AdminUsers() {
         ]}
         title="إدارة المستخدمين"
         description="عرض حسابات العملاء ومديري المنصة والتحكم في حالة تفعيل الحسابات."
+        actions={
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-neutral text-xs sm:text-sm font-bold hover:border-primary transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+            <span>تحديث</span>
+          </button>
+        }
       />
 
       <UsersFiltersBar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={handleSearchChange}
         roleFilter={roleFilter}
-        onRoleChange={setRoleFilter}
+        onRoleChange={handleRoleChange}
         statusFilter={statusFilter}
-        onStatusChange={setStatusFilter}
+        onStatusChange={handleStatusChange}
         sortBy={sortBy}
-        onSortChange={setSortBy}
+        onSortChange={handleSortChange}
+        onReset={handleResetFilters}
       />
 
-      <UsersTable users={filteredUsers} onToggleStatus={toggleUserStatus} />
+      {error && (
+        <div className="rounded-2xl bg-red-50 border border-red-200 p-4 flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-danger">
+          <AlertCircle size={18} className="shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
-      <Pagination
-        currentPage={1}
-        totalPages={2}
-        totalLabel={`عرض ${filteredUsers.length} من أصل ${users.length} مستخدمين`}
-      />
+      {loading && users.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-neutral-100 p-12 flex flex-col items-center justify-center gap-3 text-neutral-500">
+          <Loader2 size={28} className="animate-spin text-primary" />
+          <span className="text-sm font-bold">جاري تحميل المستخدمين...</span>
+        </div>
+      ) : (
+        <UsersTable
+          users={users}
+          onToggleStatus={handleToggleStatus}
+          togglingId={togglingId}
+        />
+      )}
+
+      {totalCount > 0 && (
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          totalLabel={`عرض ${users.length} من أصل ${totalCount} مستخدمين`}
+        />
+      )}
     </div>
   )
 }

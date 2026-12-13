@@ -1,6 +1,13 @@
 import { Calendar } from 'lucide-react'
 
-export default function CheckoutSchedule() {
+export default function CheckoutSchedule({
+  isPaymentMode = false,
+  startDate = '',
+  endDate = '',
+  days = 0,
+  onStartDateChange,
+  onEndDateChange,
+}) {
   return (
     <div className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-100 shadow-xs space-y-5">
       {/* Step Header */}
@@ -13,7 +20,9 @@ export default function CheckoutSchedule() {
             فترة الحجز والجدولة
           </h2>
           <p className="text-xs sm:text-sm font-medium text-neutral-500">
-            اختر تواريخ البدء والانتهاء لمعرضك التجاري
+            {isPaymentMode
+              ? 'تفاصيل الفترة المعتمدة لهذا الحجز'
+              : 'اختر تواريخ البدء والانتهاء لمعرضك التجاري'}
           </p>
         </div>
       </div>
@@ -24,20 +33,39 @@ export default function CheckoutSchedule() {
           <label className="block text-xs font-bold text-neutral-500">
             تاريخ البدء
           </label>
-          <div className="h-11 px-3.5 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between text-sm font-bold text-neutral">
-            <span>11/01/2024</span>
-            <Calendar size={16} className="text-neutral-500" />
-          </div>
+          {isPaymentMode ? (
+            <div className="h-11 px-3.5 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between text-sm font-bold text-neutral">
+              <span dir="ltr">{startDate || '—'}</span>
+              <Calendar size={16} className="text-neutral-500" />
+            </div>
+          ) : (
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => onStartDateChange?.(e.target.value)}
+              className="w-full h-11 px-3.5 rounded-xl bg-neutral-50 border border-neutral-200 text-sm font-bold text-neutral outline-none focus:bg-white focus:border-primary"
+            />
+          )}
         </div>
 
         <div className="space-y-1.5">
           <label className="block text-xs font-bold text-neutral-500">
             تاريخ الانتهاء
           </label>
-          <div className="h-11 px-3.5 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between text-sm font-bold text-neutral">
-            <span>11/07/2024</span>
-            <Calendar size={16} className="text-neutral-500" />
-          </div>
+          {isPaymentMode ? (
+            <div className="h-11 px-3.5 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between text-sm font-bold text-neutral">
+              <span dir="ltr">{endDate || '—'}</span>
+              <Calendar size={16} className="text-neutral-500" />
+            </div>
+          ) : (
+            <input
+              type="date"
+              value={endDate}
+              min={startDate || undefined}
+              onChange={(e) => onEndDateChange?.(e.target.value)}
+              className="w-full h-11 px-3.5 rounded-xl bg-neutral-50 border border-neutral-200 text-sm font-bold text-neutral outline-none focus:bg-white focus:border-primary"
+            />
+          )}
         </div>
       </div>
 
@@ -47,10 +75,9 @@ export default function CheckoutSchedule() {
           المدة الإجمالية للحجز:
         </span>
         <span className="font-extrabold text-primary">
-          6 أيام (فترة مؤقتة نشطة)
+          {days > 0 ? `${days} أيام` : 'يرجى تحديد الفترة'}
         </span>
       </div>
     </div>
   )
 }
-

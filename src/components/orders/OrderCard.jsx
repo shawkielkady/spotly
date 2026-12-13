@@ -4,11 +4,13 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  CreditCard,
   Eye,
-  Printer,
+  Loader2,
   Star,
   XCircle,
 } from 'lucide-react'
+import productImg from '../../assets/product.png'
 
 const STATUS_STYLES = {
   pending: {
@@ -31,13 +33,35 @@ const STATUS_STYLES = {
     badgeClass: 'bg-neutral-100 text-neutral-500',
     Icon: Ban,
   },
+  rejected: {
+    label: 'مرفوض',
+    badgeClass: 'bg-red-50 text-danger border border-red-200/70',
+    Icon: XCircle,
+  },
 }
 
-export default function OrderCard({ order }) {
-  const { id, code, status, title, dateRange, total, image } = order
+export default function OrderCard({ order, onCancel, isCancelling = false }) {
+  const {
+    id,
+    code,
+    status,
+    spaceId,
+    spaceTitle,
+    spaceImage,
+    startDate,
+    endDate,
+    days,
+    total,
+    rejectionReason,
+  } = order
+
   const statusConfig = STATUS_STYLES[status] || STATUS_STYLES.pending
   const StatusIcon = statusConfig.Icon
-  const isCancelled = status === 'cancelled'
+  const isCancelledOrRejected = status === 'cancelled' || status === 'rejected'
+  const dateRange =
+    startDate && endDate
+      ? `${startDate} - ${endDate} (${days} أيام)`
+      : '—'
 
   return (
     <article className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all hover:shadow-md hover:border-primary/20">
@@ -45,10 +69,14 @@ export default function OrderCard({ order }) {
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
         <div
           className={`w-full sm:w-28 h-40 sm:h-24 rounded-xl overflow-hidden bg-neutral-100 shrink-0 ${
-            isCancelled ? 'grayscale opacity-75' : ''
+            isCancelledOrRejected ? 'grayscale opacity-75' : ''
           }`}
         >
-          <img src={image} alt={title} className="w-full h-full object-cover" />
+          <img
+            src={spaceImage || productImg}
+            alt={spaceTitle}
+            className="w-full h-full object-cover"
+          />
         </div>
 
         <div className="space-y-1.5">
@@ -68,7 +96,7 @@ export default function OrderCard({ order }) {
 
           {/* Space Title */}
           <h2 className="text-base sm:text-lg font-extrabold text-neutral">
-            {title}
+            {spaceTitle}
           </h2>
 
           {/* Date Range */}
@@ -76,6 +104,12 @@ export default function OrderCard({ order }) {
             <Calendar size={14} className="text-neutral-400 shrink-0" />
             <span>{dateRange}</span>
           </div>
+
+          {status === 'rejected' && rejectionReason && (
+            <p className="text-xs font-semibold text-danger">
+              سبب الرفض: {rejectionReason}
+            </p>
+          )}
         </div>
       </div>
 
@@ -87,54 +121,63 @@ export default function OrderCard({ order }) {
           </span>
           <span
             className={`text-lg sm:text-xl font-extrabold ${
-              isCancelled ? 'line-through text-neutral-400' : 'text-primary'
+              isCancelledOrRejected
+                ? 'line-through text-neutral-400'
+                : 'text-primary'
             }`}
           >
-            {total} ج.م
+            {Number(total || 0).toLocaleString('en-US')} ج.م
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to={`/spaces/${id}`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral text-xs font-bold transition-colors"
-          >
-            <Eye size={14} />
-            <span>التفاصيل</span>
-          </Link>
+          {spaceId && (
+            <Link
+              to={`/spaces/${spaceId}`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral text-xs font-bold transition-colors"
+            >
+              <Eye size={14} />
+              <span>تفاصيل المساحة</span>
+            </Link>
+          )}
 
-          {status === 'pending' && (
+          {(status === 'pending' || status === 'approved') && (
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-danger text-xs font-bold transition-colors cursor-pointer"
+              onClick={() => onCancel?.(id)}
+              disabled={isCancelling}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-danger text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
             >
-              <XCircle size={14} />
+              {isCancelling ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <XCircle size={14} />
+              )}
               <span>إلغاء الطلب</span>
             </button>
           )}
 
           {status === 'approved' && (
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-linear-to-br from-primary to-tertiary text-white text-xs font-bold shadow-[0_4px_10px_rgba(108,99,255,0.22)] hover:shadow-[0_6px_14px_rgba(108,99,255,0.32)] transition-all cursor-pointer"
+            <Link
+              to={`/checkout?bookingId=${id}`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-linear-to-br from-primary to-tertiary text-white text-xs font-bold shadow-[0_4px_10px_rgba(108,99,255,0.22)] hover:shadow-[0_6px_14px_rgba(108,99,255,0.32)] transition-all"
             >
-              <Printer size={14} />
-              <span>فاتورة الحجز</span>
-            </button>
+              <CreditCard size={14} />
+              <span>رفع إيصال الدفع</span>
+            </Link>
           )}
 
-          {status === 'completed' && (
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-100 hover:bg-primary-200/70 text-primary text-xs font-bold transition-colors cursor-pointer"
+          {status === 'completed' && spaceId && (
+            <Link
+              to={`/spaces/${spaceId}`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-100 hover:bg-primary-200/70 text-primary text-xs font-bold transition-colors"
             >
               <Star size={14} />
               <span>تقييم التجربة</span>
-            </button>
+            </Link>
           )}
         </div>
       </div>
     </article>
   )
 }
-

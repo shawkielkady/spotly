@@ -4,6 +4,9 @@ import categoriesReducer from '../data/categories/categoriesSlice'
 import locationsReducer from '../data/locations/locationsSlice'
 import settingsReducer from '../data/settings/settingsSlice'
 import spacesReducer from '../data/spaces/spacesSlice'
+import bookingsReducer from '../data/bookings/bookingsSlice'
+import paymentsReducer from '../data/payments/paymentsSlice'
+import usersReducer from '../data/users/usersSlice'
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +15,9 @@ export const store = configureStore({
     locations: locationsReducer,
     settings: settingsReducer,
     spaces: spacesReducer,
+    bookings: bookingsReducer,
+    payments: paymentsReducer,
+    users: usersReducer,
   },
 })
 

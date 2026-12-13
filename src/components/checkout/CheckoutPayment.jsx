@@ -1,6 +1,38 @@
-import { CheckCircle2, Copy, Smartphone, Upload } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  CheckCircle2,
+  Copy,
+  FileCheck2,
+  Info,
+  Smartphone,
+  Upload,
+} from 'lucide-react'
 
-export default function CheckoutPayment() {
+export default function CheckoutPayment({
+  isPaymentMode = false,
+  settings,
+  senderName = '',
+  onSenderNameChange,
+  senderPhone = '',
+  onSenderPhoneChange,
+  receiptFile = null,
+  onReceiptFileChange,
+  agreed = true,
+  onAgreedChange,
+}) {
+  const [copiedField, setCopiedField] = useState('')
+
+  const receiverName = settings?.instapayReceiverName || 'Spotly'
+  const receiverPhone = settings?.instapayReceiverPhone || '01000000000'
+
+  const handleCopy = (field, value) => {
+    if (!value) return
+    navigator.clipboard?.writeText(value)
+    setCopiedField(field)
+    setTimeout(() => setCopiedField(''), 1500)
+  }
+
   return (
     <div className="space-y-5">
       <div className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-100 shadow-xs space-y-5">
@@ -14,7 +46,9 @@ export default function CheckoutPayment() {
               طريقة الدفع — التحويل عبر إنستاباي
             </h2>
             <p className="text-xs sm:text-sm font-medium text-neutral-500">
-              قم بتحويل المبلغ عبر تطبيق InstaPay وأرفق صورة الإيصال لتأكيد الحجز
+              {isPaymentMode
+                ? 'قم بتحويل المبلغ عبر تطبيق InstaPay وأرفق صورة الإيصال لتأكيد الحجز'
+                : 'يتم رفع إيصال التحويل عبر InstaPay بعد مراجعة الإدارة واعتماد طلب الحجز'}
             </p>
           </div>
         </div>
@@ -48,18 +82,23 @@ export default function CheckoutPayment() {
             <div className="bg-white rounded-xl p-3 border border-neutral-100 flex items-center justify-between gap-2">
               <div>
                 <span className="block text-[11px] font-medium text-neutral-500">
-                  عنوان الدفع (IPA)
+                  اسم المستلم
                 </span>
-                <span className="font-extrabold text-primary" dir="ltr">
-                  spotly@instapay
+                <span className="font-extrabold text-primary">
+                  {receiverName}
                 </span>
               </div>
               <button
                 type="button"
-                aria-label="نسخ عنوان إنستاباي"
+                onClick={() => handleCopy('name', receiverName)}
+                aria-label="نسخ اسم المستلم"
                 className="p-2 rounded-lg bg-primary-50 text-primary hover:bg-primary-100 transition-colors cursor-pointer"
               >
-                <Copy size={15} />
+                {copiedField === 'name' ? (
+                  <CheckCircle2 size={15} />
+                ) : (
+                  <Copy size={15} />
+                )}
               </button>
             </div>
 
@@ -69,53 +108,95 @@ export default function CheckoutPayment() {
                   رقم الهاتف المربوط
                 </span>
                 <span className="font-extrabold text-neutral" dir="ltr">
-                  0100 000 0000
+                  {receiverPhone}
                 </span>
               </div>
               <button
                 type="button"
+                onClick={() => handleCopy('phone', receiverPhone)}
                 aria-label="نسخ رقم الهاتف"
                 className="p-2 rounded-lg bg-neutral-100 text-neutral-600 hover:bg-neutral-200 transition-colors cursor-pointer"
               >
-                <Copy size={15} />
+                {copiedField === 'phone' ? (
+                  <CheckCircle2 size={15} className="text-primary" />
+                ) : (
+                  <Copy size={15} />
+                )}
               </button>
             </div>
           </div>
         </div>
 
-        {/* Transfer Confirmation Inputs */}
-        <div className="pt-2 space-y-4">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-neutral">
-              حساب إنستاباي أو رقم الهاتف المُحوّل منه
-            </label>
-            <input
-              type="text"
-              placeholder="name@instapay أو 010xxxxxxxx"
-              className="w-full h-11 px-3.5 rounded-xl bg-neutral-50 border border-neutral-200 text-sm font-semibold text-neutral outline-none focus:bg-white focus:border-primary focus:ring-3 focus:ring-primary/15"
-            />
-          </div>
+        {isPaymentMode ? (
+          /* Transfer Confirmation Inputs */
+          <div className="pt-2 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-neutral">
+                  اسم المُحوّل (اختياري)
+                </label>
+                <input
+                  type="text"
+                  value={senderName}
+                  onChange={(e) => onSenderNameChange?.(e.target.value)}
+                  placeholder="الاسم الظاهر في التحويل"
+                  className="w-full h-11 px-3.5 rounded-xl bg-neutral-50 border border-neutral-200 text-sm font-semibold text-neutral outline-none focus:bg-white focus:border-primary focus:ring-3 focus:ring-primary/15"
+                />
+              </div>
 
-          <div className="space-y-1.5">
-            <span className="block text-xs font-bold text-neutral">
-              صورة إيصال التحويل (Screenshot)
-            </span>
-            <label className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-200 bg-neutral-50/70 p-5 text-center cursor-pointer hover:border-primary hover:bg-primary-50/30 transition-colors">
-              <div className="w-10 h-10 rounded-full bg-primary-100 text-primary flex items-center justify-center">
-                <Upload size={18} />
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-neutral">
+                  رقم الهاتف المُحوّل منه (اختياري)
+                </label>
+                <input
+                  type="text"
+                  value={senderPhone}
+                  onChange={(e) => onSenderPhoneChange?.(e.target.value)}
+                  placeholder="010xxxxxxxx"
+                  dir="ltr"
+                  className="w-full h-11 px-3.5 rounded-xl bg-neutral-50 border border-neutral-200 text-sm font-semibold text-neutral outline-none focus:bg-white focus:border-primary focus:ring-3 focus:ring-primary/15"
+                />
               </div>
-              <div>
-                <span className="block text-xs sm:text-sm font-bold text-neutral">
-                  اضغط لرفع صورة إيصال التحويل
-                </span>
-                <span className="block text-[11px] font-medium text-neutral-500 mt-0.5">
-                  PNG, JPG أو PDF (الحد الأقصى 5 ميجابايت)
-                </span>
-              </div>
-              <input type="file" accept="image/*,.pdf" className="hidden" />
-            </label>
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="block text-xs font-bold text-neutral">
+                صورة إيصال التحويل (Screenshot) *
+              </span>
+              <label className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-200 bg-neutral-50/70 p-5 text-center cursor-pointer hover:border-primary hover:bg-primary-50/30 transition-colors">
+                <div className="w-10 h-10 rounded-full bg-primary-100 text-primary flex items-center justify-center">
+                  {receiptFile ? <FileCheck2 size={18} /> : <Upload size={18} />}
+                </div>
+                <div>
+                  <span className="block text-xs sm:text-sm font-bold text-neutral">
+                    {receiptFile
+                      ? receiptFile.name
+                      : 'اضغط لرفع صورة إيصال التحويل'}
+                  </span>
+                  <span className="block text-[11px] font-medium text-neutral-500 mt-0.5">
+                    PNG, JPG أو PDF (الحد الأقصى 5 ميجابايت)
+                  </span>
+                </div>
+                <input
+                  type="file"
+                  accept="image/*,.pdf"
+                  onChange={(e) =>
+                    onReceiptFileChange?.(e.target.files?.[0] || null)
+                  }
+                  className="hidden"
+                />
+              </label>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="rounded-xl bg-primary-50/60 border border-primary/15 p-3.5 flex items-start gap-2.5 text-xs font-semibold text-neutral-700">
+            <Info size={16} className="text-primary shrink-0 mt-0.5" />
+            <span>
+              سيتم إرسال طلب الحجز أولاً للمراجعة (حالة قيد المراجعة). فور اعتماد
+              الإدارة للطلب، ستتمكن من رفع إيصال التحويل من صفحة «حجوزاتي».
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Terms & Preferences */}
@@ -123,29 +204,23 @@ export default function CheckoutPayment() {
         <label className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-neutral-600 cursor-pointer">
           <input
             type="checkbox"
-            defaultChecked
+            checked={agreed}
+            onChange={(e) => onAgreedChange?.(e.target.checked)}
             className="w-4 h-4 mt-0.5 rounded accent-primary cursor-pointer shrink-0"
           />
           <span>
             أوافق على{' '}
-            <span className="text-primary font-bold underline">
+            <Link to="/terms" className="text-primary font-bold underline">
               الشروط والأحكام
-            </span>{' '}
+            </Link>{' '}
             الخاصة بالمنصة و
-            <span className="text-primary font-bold underline">
-              سياسة الإلغاء المرنة
-            </span>{' '}
-            (استرداد كامل خلال أول 48 ساعة من تأكيد الحجز).
-          </span>
-        </label>
-
-        <label className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-neutral-600 cursor-pointer">
-          <input
-            type="checkbox"
-            className="w-4 h-4 mt-0.5 rounded accent-primary cursor-pointer shrink-0"
-          />
-          <span>
-            أرغب في تلقي عروض وتنبيهات المساحات التجارية المماثلة عبر البريد الإلكتروني ورسائل الجوال.
+            <Link
+              to="/usage-policy"
+              className="text-primary font-bold underline"
+            >
+              سياسة الاستخدام
+            </Link>
+            .
           </span>
         </label>
       </div>
