@@ -11,12 +11,8 @@ import {
   getStoredToken,
 } from './apiUtils'
 
-const DEFAULT_API_URL = import.meta.env.DEV
-  ? '/api/v1'
-  : 'https://spotly-backend-production.up.railway.app/api/v1'
-
 const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || DEFAULT_API_URL
+  import.meta.env.VITE_API_URL || '/api/v1'
 ).replace(/\/+$/, '')
 
 export const apiClient = axios.create({
