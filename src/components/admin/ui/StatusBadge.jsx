@@ -22,6 +22,20 @@ const VARIANT_MAP = {
   },
   verified: { label: 'تم التحقق', classes: 'bg-secondary-100 text-secondary-800' },
 
+  // Complaint statuses
+  in_progress: {
+    label: 'جاري المعالجة',
+    classes: 'bg-sky-50 text-sky-700 border border-sky-200/70',
+  },
+  resolved: {
+    label: 'تم الحل',
+    classes: 'bg-secondary-100 text-secondary-800',
+  },
+  closed: {
+    label: 'مغلقة',
+    classes: 'bg-neutral-100 text-neutral-500',
+  },
+
   // General active/inactive & visibility
   active: { label: 'نشط', classes: 'bg-secondary-100 text-secondary-800' },
   inactive: { label: 'غير نشط', classes: 'bg-neutral-100 text-neutral-500' },

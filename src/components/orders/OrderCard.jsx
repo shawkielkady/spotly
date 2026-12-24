@@ -7,6 +7,7 @@ import {
   CreditCard,
   Eye,
   Loader2,
+  MessageSquareWarning,
   Star,
   XCircle,
 } from 'lucide-react'
@@ -40,7 +41,13 @@ const STATUS_STYLES = {
   },
 }
 
-export default function OrderCard({ order, onCancel, isCancelling = false }) {
+export default function OrderCard({
+  order,
+  onCancel,
+  isCancelling = false,
+  onReview,
+  hasReviewed = false,
+}) {
   const {
     id,
     code,
@@ -167,13 +174,30 @@ export default function OrderCard({ order, onCancel, isCancelling = false }) {
             </Link>
           )}
 
-          {status === 'completed' && spaceId && (
+          {status === 'completed' &&
+            (hasReviewed ? (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-xs font-bold">
+                <CheckCircle2 size={14} />
+                <span>تم التقييم</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onReview?.(order)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-100 hover:bg-primary-200/70 text-primary text-xs font-bold transition-colors cursor-pointer"
+              >
+                <Star size={14} />
+                <span>تقييم التجربة</span>
+              </button>
+            ))}
+
+          {id && (
             <Link
-              to={`/spaces/${spaceId}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-100 hover:bg-primary-200/70 text-primary text-xs font-bold transition-colors"
+              to={`/complaints?bookingId=${encodeURIComponent(id)}&bookingCode=${encodeURIComponent(code || '')}&spaceTitle=${encodeURIComponent(spaceTitle || '')}`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/70 text-xs font-bold transition-colors"
             >
-              <Star size={14} />
-              <span>تقييم التجربة</span>
+              <MessageSquareWarning size={14} />
+              <span>تقديم شكوى</span>
             </Link>
           )}
         </div>

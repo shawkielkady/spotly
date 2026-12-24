@@ -1,9 +1,10 @@
-import { X } from 'lucide-react'
+import { Loader2, X } from 'lucide-react'
 import StatusBadge from '../ui/StatusBadge'
 import RatingDisplay from '../ui/RatingDisplay'
 
 export default function ReviewDetailsModal({
   review,
+  submitting = false,
   onToggleVisibility,
   onDeleteRequest,
   onClose,
@@ -41,9 +42,11 @@ export default function ReviewDetailsModal({
               <span className="block text-sm font-extrabold text-neutral">
                 {review.clientName}
               </span>
-              <span className="block text-[11px] text-neutral-500" dir="ltr">
-                {review.clientEmail}
-              </span>
+              {review.clientEmail && (
+                <span className="block text-[11px] text-neutral-500" dir="ltr">
+                  {review.clientEmail}
+                </span>
+              )}
             </div>
           </div>
           <StatusBadge status={review.visibility} />
@@ -68,23 +71,26 @@ export default function ReviewDetailsModal({
 
         <div className="space-y-1.5">
           <RatingDisplay rating={review.rating} />
-          <p className="text-sm font-medium text-neutral-700 leading-relaxed">
-            {review.comment}
+          <p className="text-sm font-medium text-neutral-700 leading-relaxed whitespace-pre-line">
+            {review.comment || 'لم يضف العميل تعليقاً نصياً.'}
           </p>
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-100">
           <button
             type="button"
-            onClick={() => onToggleVisibility(review.id)}
-            className="px-4 py-2 rounded-xl bg-primary-50 text-primary text-xs font-bold hover:bg-primary-100 cursor-pointer"
+            disabled={submitting}
+            onClick={() => onToggleVisibility(review)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-50 text-primary text-xs font-bold hover:bg-primary-100 cursor-pointer disabled:opacity-60"
           >
-            {review.visibility === 'visible' ? 'إخفاء التقييم' : 'إظهار التقييم'}
+            {submitting && <Loader2 size={13} className="animate-spin" />}
+            <span>{review.isVisible ? 'إخفاء التقييم' : 'إظهار التقييم'}</span>
           </button>
           <button
             type="button"
+            disabled={submitting}
             onClick={() => onDeleteRequest(review)}
-            className="px-4 py-2 rounded-xl bg-red-50 text-danger text-xs font-bold hover:bg-red-100 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-red-50 text-danger text-xs font-bold hover:bg-red-100 cursor-pointer disabled:opacity-60"
           >
             حذف التقييم
           </button>
@@ -93,4 +99,3 @@ export default function ReviewDetailsModal({
     </div>
   )
 }
-

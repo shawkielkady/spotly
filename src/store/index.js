@@ -7,6 +7,8 @@ import spacesReducer from '../data/spaces/spacesSlice'
 import bookingsReducer from '../data/bookings/bookingsSlice'
 import paymentsReducer from '../data/payments/paymentsSlice'
 import usersReducer from '../data/users/usersSlice'
+import complaintsReducer from '../data/complaints/complaintsSlice'
+import reviewsReducer from '../data/reviews/reviewsSlice'
 
 export const store = configureStore({
   reducer: {
@@ -18,6 +20,8 @@ export const store = configureStore({
     bookings: bookingsReducer,
     payments: paymentsReducer,
     users: usersReducer,
+    complaints: complaintsReducer,
+    reviews: reviewsReducer,
   },
 })
 

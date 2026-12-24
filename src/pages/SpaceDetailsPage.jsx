@@ -3,6 +3,7 @@ import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react'
 import SpaceGallery from '../components/space details/SpaceGallery'
 import SpaceDetailsInfo from '../components/space details/SpaceDetailsInfo'
 import SpaceBookingCard from '../components/space details/SpaceBookingCard'
+import CreateReviewModal from '../components/reviews/CreateReviewModal'
 import useSpaceDetails from '../components/space details/useSpaceDetails'
 
 export default function SpaceDetailsPage() {
@@ -12,7 +13,18 @@ export default function SpaceDetailsPage() {
     error,
     settings,
     reviews,
+    reviewsPagination,
     reviewsLoading,
+    reviewsPage,
+    setReviewsPage,
+    eligibleBookings,
+    isReviewModalOpen,
+    reviewSubmitting,
+    reviewError,
+    reviewSuccess,
+    handleOpenReviewModal,
+    handleCloseReviewModal,
+    handleSubmitReview,
     isFavorited,
     favoriteLoading,
     copiedShare,
@@ -65,10 +77,26 @@ export default function SpaceDetailsPage() {
           <SpaceDetailsInfo
             space={space}
             reviews={reviews}
+            reviewsPagination={reviewsPagination}
             reviewsLoading={reviewsLoading}
+            reviewsPage={reviewsPage}
+            onReviewsPageChange={setReviewsPage}
+            onOpenReviewModal={handleOpenReviewModal}
+            reviewSuccess={reviewSuccess}
           />
           <SpaceBookingCard space={space} settings={settings} />
         </div>
+
+        <CreateReviewModal
+          key={isReviewModalOpen ? `space-${space.id}` : 'closed'}
+          isOpen={isReviewModalOpen}
+          eligibleBookings={eligibleBookings}
+          spaceTitle={space.title}
+          submitting={reviewSubmitting}
+          error={reviewError}
+          onSubmit={handleSubmitReview}
+          onClose={handleCloseReviewModal}
+        />
       </div>
     </div>
   )

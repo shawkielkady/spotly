@@ -10,6 +10,16 @@ import {
   selectBookingsPagination,
   selectBookingsSubmitting,
 } from '../../data/bookings'
+import {
+  clearReviewsError,
+  createReview,
+  fetchMyReviews,
+  selectMyReviews,
+  selectMyReviewsLoading,
+  selectMyReviewsPagination,
+  selectReviewsError,
+  selectReviewsSubmitting,
+} from '../../data/reviews'
 
 export function useOrders() {
   const dispatch = useDispatch()
@@ -19,10 +29,20 @@ export function useOrders() {
   const submitting = useSelector(selectBookingsSubmitting)
   const error = useSelector(selectBookingsError)
 
+  const myReviews = useSelector(selectMyReviews)
+  const myReviewsPagination = useSelector(selectMyReviewsPagination)
+  const myReviewsLoading = useSelector(selectMyReviewsLoading)
+  const reviewSubmitting = useSelector(selectReviewsSubmitting)
+  const reviewError = useSelector(selectReviewsError)
+
+  const [activeTab, setActiveTab] = useState('bookings')
   const [page, setPage] = useState(1)
+  const [reviewsPage, setReviewsPage] = useState(1)
   const [statusFilter, setStatusFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [cancellingId, setCancellingId] = useState(null)
+  const [reviewTargetBooking, setReviewTargetBooking] = useState(null)
+  const [reviewSuccess, setReviewSuccess] = useState('')
 
   useEffect(() => {
     dispatch(fetchBookings({ page, limit: 10 }))
@@ -30,6 +50,21 @@ export function useOrders() {
       dispatch(clearBookingsError())
     }
   }, [dispatch, page])
+
+  useEffect(() => {
+    dispatch(fetchMyReviews({ page: reviewsPage, limit: 10 }))
+    return () => {
+      dispatch(clearReviewsError())
+    }
+  }, [dispatch, reviewsPage])
+
+  const reviewedBookingIds = useMemo(() => {
+    const ids = new Set()
+    for (const r of myReviews) {
+      if (r.bookingId) ids.add(String(r.bookingId))
+    }
+    return ids
+  }, [myReviews])
 
   const counts = useMemo(() => {
     const initial = {
@@ -70,7 +105,31 @@ export function useOrders() {
     setCancellingId(null)
   }
 
+  const handleOpenReview = (booking) => {
+    setReviewSuccess('')
+    dispatch(clearReviewsError())
+    setReviewTargetBooking(booking)
+  }
+
+  const handleCloseReview = () => {
+    setReviewTargetBooking(null)
+    dispatch(clearReviewsError())
+  }
+
+  const handleSubmitReview = async ({ bookingId, rating, comment }) => {
+    const res = await dispatch(createReview({ bookingId, rating, comment }))
+    if (createReview.fulfilled.match(res)) {
+      setReviewSuccess('شكراً لك! تم نشر تقييمك بنجاح.')
+      dispatch(fetchMyReviews({ page: 1, limit: 10 }))
+      setReviewsPage(1)
+      return true
+    }
+    return false
+  }
+
   return {
+    activeTab,
+    setActiveTab,
     bookings,
     filteredOrders,
     counts,
@@ -86,6 +145,18 @@ export function useOrders() {
     search,
     setSearch,
     handleCancel,
+    myReviews,
+    myReviewsPagination,
+    myReviewsLoading,
+    reviewsPage,
+    setReviewsPage,
+    reviewedBookingIds,
+    reviewTargetBooking,
+    reviewSubmitting,
+    reviewError,
+    reviewSuccess,
+    handleOpenReview,
+    handleCloseReview,
+    handleSubmitReview,
   }
 }
-

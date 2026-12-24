@@ -14,4 +14,13 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'https://spotly-backend-production.up.railway.app',
+        changeOrigin: true,
+        secure: true,
+      },
+    },
+  },
 })

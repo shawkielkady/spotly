@@ -6,6 +6,7 @@ const QUICK_LINKS = [
   { label: 'استكشف المساحات', to: '/spaces' },
   { label: 'كيف تعمل المنصة', to: '/how-it-works' },
   { label: 'حجوزاتي', to: '/orders' },
+  { label: 'الشكاوى والدعم', to: '/complaints' },
 ]
 
 const LEGAL_LINKS = [

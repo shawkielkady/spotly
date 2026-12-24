@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   MapPin,
   MessageSquareQuote,
+  MessageSquareWarning,
   Settings,
   Store,
   Users,
@@ -22,6 +23,7 @@ const ADMIN_NAV_ITEMS = [
   { label: 'المدن والمناطق', to: '/admin/locations', Icon: MapPin },
   { label: 'المستخدمون', to: '/admin/users', Icon: Users },
   { label: 'التقييمات', to: '/admin/reviews', Icon: MessageSquareQuote },
+  { label: 'الشكاوى', to: '/admin/complaints', Icon: MessageSquareWarning },
   { label: 'الإعدادات', to: '/admin/settings', Icon: Settings },
 ]
 

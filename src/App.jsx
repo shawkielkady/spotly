@@ -14,6 +14,7 @@ import About from './pages/About'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import Orders from './pages/Orders'
+import ComplaintsPage from './pages/ComplaintsPage'
 import UsagePolicyPage from './pages/UsagePolicyPage'
 import TermsPage from './pages/TermsPage'
 import AdminLayout from './components/admin/AdminLayout'
@@ -30,6 +31,8 @@ import AdminLocations from './components/admin/AdminLocations'
 import AdminUsers from './components/admin/AdminUsers'
 import AdminUserDetails from './components/admin/AdminUserDetails'
 import AdminReviews from './components/admin/AdminReviews'
+import AdminComplaints from './components/admin/AdminComplaints'
+import AdminComplaintDetails from './components/admin/AdminComplaintDetails'
 import AdminSettings from './components/admin/AdminSettings'
 
 function App() {
@@ -57,6 +60,7 @@ function App() {
           <Route path="/about" element={<About />} />
           <Route path="/dashboard" element={<Orders />} />
           <Route path="/orders" element={<Orders />} />
+          <Route path="/complaints" element={<ComplaintsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/usage-policy" element={<UsagePolicyPage />} />
@@ -79,6 +83,8 @@ function App() {
             <Route path="users" element={<AdminUsers />} />
             <Route path="users/:id" element={<AdminUserDetails />} />
             <Route path="reviews" element={<AdminReviews />} />
+            <Route path="complaints" element={<AdminComplaints />} />
+            <Route path="complaints/:id" element={<AdminComplaintDetails />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>
 

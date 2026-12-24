@@ -1,6 +1,7 @@
 import {
   Car,
   Check,
+  CheckCircle2,
   Lightbulb,
   Loader2,
   MapPin,
@@ -11,6 +12,7 @@ import {
   Wifi,
 } from 'lucide-react'
 import { AMENITIES_OPTIONS } from '../../data/admin/spacesData'
+import Pagination from '../../shared components/ui/Pagination'
 
 const AMENITY_ICON_MAP = {
   lighting: Lightbulb,
@@ -24,7 +26,12 @@ const AMENITY_ICON_MAP = {
 export default function SpaceDetailsInfo({
   space,
   reviews = [],
+  reviewsPagination = null,
   reviewsLoading = false,
+  reviewsPage = 1,
+  onReviewsPageChange,
+  onOpenReviewModal,
+  reviewSuccess = '',
 }) {
   const amenities = (space.amenities || []).map((key) => {
     const found = AMENITIES_OPTIONS.find((opt) => opt.key === key)
@@ -158,7 +165,25 @@ export default function SpaceDetailsInfo({
               </span>
             </div>
           </div>
+
+          {onOpenReviewModal && (
+            <button
+              type="button"
+              onClick={onOpenReviewModal}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-600 text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
+            >
+              <Star size={14} />
+              <span>أضف تقييماً</span>
+            </button>
+          )}
         </div>
+
+        {reviewSuccess && (
+          <div className="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center gap-2 text-xs font-bold text-emerald-700">
+            <CheckCircle2 size={16} className="shrink-0" />
+            <span>{reviewSuccess}</span>
+          </div>
+        )}
 
         {reviewsLoading ? (
           <div className="py-6 flex items-center justify-center gap-2 text-xs font-bold text-neutral-500">
@@ -214,6 +239,15 @@ export default function SpaceDetailsInfo({
               </div>
             ))}
           </div>
+        )}
+
+        {(reviewsPagination?.totalPages || 1) > 1 && (
+          <Pagination
+            currentPage={reviewsPage}
+            totalPages={reviewsPagination.totalPages}
+            onPageChange={onReviewsPageChange}
+            totalLabel={`عرض ${reviews.length} من أصل ${reviewsPagination.total ?? reviews.length} تقييمات`}
+          />
         )}
       </div>
     </div>

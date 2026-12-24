@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { label: 'استكشف المساحات', to: '/spaces' },
   { label: 'كيف تعمل المنصة', to: '/how-it-works' },
   { label: 'لوحة التحكم', to: '/dashboard' },
+  { label: 'الشكاوى', to: '/complaints' },
   { label: 'تسجيل الدخول', to: '/login' },
 ]
 

@@ -1,41 +1,39 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { CheckCircle2, Search } from 'lucide-react'
+import { CheckCircle2 } from "lucide-react";
 
-const CITIES = [
-  'القاهرة',
-  'الجيزة',
-  'الإسكندرية',
-  'الشيخ زايد',
-  'التجمع الخامس',
-  'المنصورة',
-]
+// const CITIES = [
+//   'القاهرة',
+//   'الجيزة',
+//   'الإسكندرية',
+//   'الشيخ زايد',
+//   'التجمع الخامس',
+//   'المنصورة',
+// ]
 
-const SPACE_TYPES = [
-  'كشك تجاري',
-  'محل تجاري',
-  'بوث عرض',
-  'مساحة مؤقتة',
-  'عربة طعام',
-]
+// const SPACE_TYPES = [
+//   'كشك تجاري',
+//   'محل تجاري',
+//   'بوث عرض',
+//   'مساحة مؤقتة',
+//   'عربة طعام',
+// ]
 
 export default function Hero() {
-  const navigate = useNavigate()
-  const [city, setCity] = useState('القاهرة')
-  const [spaceType, setSpaceType] = useState('كشك تجاري')
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
+  // const navigate = useNavigate()
+  // const [city, setCity] = useState('القاهرة')
+  // const [spaceType, setSpaceType] = useState('كشك تجاري')
+  // const [startDate, setStartDate] = useState('')
+  // const [endDate, setEndDate] = useState('')
 
-  const handleSearch = (e) => {
-    e.preventDefault()
-    const params = new URLSearchParams()
-    if (city) params.set('city', city)
-    if (spaceType) params.set('type', spaceType)
-    if (startDate) params.set('start', startDate)
-    if (endDate) params.set('end', endDate)
+  // const handleSearch = (e) => {
+  //   e.preventDefault()
+  //   const params = new URLSearchParams()
+  //   if (city) params.set('city', city)
+  //   if (spaceType) params.set('type', spaceType)
+  //   if (startDate) params.set('start', startDate)
+  //   if (endDate) params.set('end', endDate)
 
-    navigate(`/spaces?${params.toString()}`)
-  }
+  //   navigate(`/spaces?${params.toString()}`)
+  // }
 
   return (
     <section className="relative w-full min-h-[540px] flex items-center justify-center py-12 px-4 sm:py-18 sm:px-6 overflow-hidden bg-linear-to-b from-[#F5F6FC] to-[#ECEFFA]">
@@ -69,16 +67,16 @@ export default function Hero() {
 
         {/* Subtitle */}
         <p className="text-sm sm:text-base lg:text-lg font-medium text-neutral-600 leading-relaxed mb-10 max-w-2xl">
-          اكتشف واحجز أفضل المساحات التجارية المؤقتة، الأكشاك، والمحلات لإطلاق مشروعك بسهولة.
+          اكتشف واحجز أفضل المساحات التجارية المؤقتة، الأكشاك، والمحلات لإطلاق
+          مشروعك بسهولة.
         </p>
 
         {/* Search Bar Card */}
-        <div className="w-full bg-white rounded-2xl sm:rounded-[20px] p-4 sm:p-6 shadow-[0_18px_45px_rgba(32,35,56,0.08)] border border-neutral-100">
+        {/* <div className="w-full bg-white rounded-2xl sm:rounded-[20px] p-4 sm:p-6 shadow-[0_18px_45px_rgba(32,35,56,0.08)] border border-neutral-100">
           <form
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] gap-3.5 sm:gap-4 items-end"
             onSubmit={handleSearch}
           >
-            {/* City */}
             <div className="flex flex-col items-start gap-1.5 text-right">
               <label
                 htmlFor="hero-city"
@@ -100,7 +98,6 @@ export default function Hero() {
               </select>
             </div>
 
-            {/* Space Type */}
             <div className="flex flex-col items-start gap-1.5 text-right">
               <label
                 htmlFor="hero-space-type"
@@ -122,7 +119,6 @@ export default function Hero() {
               </select>
             </div>
 
-            {/* Start Date */}
             <div className="flex flex-col items-start gap-1.5 text-right">
               <label
                 htmlFor="hero-start-date"
@@ -139,7 +135,6 @@ export default function Hero() {
               />
             </div>
 
-            {/* End Date */}
             <div className="flex flex-col items-start gap-1.5 text-right">
               <label
                 htmlFor="hero-end-date"
@@ -157,7 +152,6 @@ export default function Hero() {
               />
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
               className="sm:col-span-2 lg:col-span-1 w-full lg:w-auto h-11.5 px-6 rounded-[11px] bg-linear-to-br from-primary to-tertiary text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shadow-[0_6px_16px_rgba(108,99,255,0.28)] hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(108,99,255,0.36)] active:scale-95 transition-all"
@@ -166,8 +160,8 @@ export default function Hero() {
               <span>ابحث عن مساحة</span>
             </button>
           </form>
-        </div>
+        </div> */}
       </div>
     </section>
-  )
+  );
 }
